@@ -55,6 +55,8 @@ export interface ToolMeta {
   title: string;
   /** One sentence for cards and meta description (≤ 160 chars). */
   description: string;
+  /** One short line for the tool index (keep it under ~60 characters). */
+  blurb: string;
   /** Longer intro paragraph on the tool page. */
   intro: string;
   category: Category;

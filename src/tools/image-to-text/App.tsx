@@ -221,7 +221,7 @@ function Ocr({ lang, onLang }: { lang: string; onLang: (l: string) => void }) {
         }
       />
 
-      {!canvas && <DropZone accept="image/*" label="Choose an image" onFile={onFile} hint="Screenshots, scans and photos of documents. Paste with Ctrl/⌘ + V." />}
+      {!canvas && <DropZone accept="image/*" label="Choose an image" onFile={onFile} hint="Screenshots, scans and photos of documents." />}
       {error && <Alert tone={text ? 'warn' : 'danger'}>{error}</Alert>}
 
       {canvas && (
@@ -230,7 +230,7 @@ function Ocr({ lang, onLang }: { lang: string; onLang: (l: string) => void }) {
             <div className="flex items-center gap-2 border-b border-line p-3 text-sm">
               <span className="mr-auto truncate font-semibold">{file?.name}</span>
               <label className="flex items-center gap-2 text-muted">
-                <input type="checkbox" className="accent-[var(--accent)]" checked={showBoxes} onChange={(e) => setShowBoxes(e.target.checked)} /> Boxes
+                <input type="checkbox" className="size-4 accent-[var(--accent-fill)]" checked={showBoxes} onChange={(e) => setShowBoxes(e.target.checked)} /> Boxes
               </label>
               <button
                 type="button"

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { IconCheck, IconCopy, IconDownload, IconUpload } from './icons';
+import { IconCheck, IconCopy, IconDownload, IconUpload, IconWarn } from './icons';
 
 /** Drag-and-drop, click-to-browse and paste (Ctrl/Cmd+V anywhere on the page). */
 export function DropZone({
@@ -44,11 +44,26 @@ export function DropZone({
     return () => window.removeEventListener('paste', onPaste);
   }, [disabled, matches, onFile]);
 
+  const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+  const open = () => !disabled && inputRef.current?.click();
+  const corner = 'pointer-events-none absolute size-3 border-fg/50 transition-colors group-hover:border-accent group-focus-visible:border-accent';
+
   return (
     <div
-      className={`group relative flex flex-col items-center justify-center rounded-2xl border-2 border-dashed text-center transition ${
-        over ? 'border-accent bg-surface-2' : 'border-line-strong/70 bg-surface hover:border-accent/70'
-      } ${compact ? 'gap-1 px-4 py-6' : 'gap-2 px-6 py-12 sm:py-16'} ${disabled ? 'pointer-events-none opacity-50' : ''}`}
+      role="button"
+      tabIndex={disabled ? -1 : 0}
+      aria-label={`${label}. Or drop a file here, or paste one.`}
+      aria-disabled={disabled || undefined}
+      onClick={open}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          open();
+        }
+      }}
+      className={`group relative flex cursor-pointer flex-col items-center justify-center rounded-xl border text-center transition-colors duration-150 outline-none focus-visible:border-accent ${
+        over ? 'border-accent bg-accent-soft' : 'border-line bg-surface hover:border-line-strong'
+      } ${compact ? 'gap-1.5 px-4 py-7' : 'min-h-64 gap-2 px-6 py-14 sm:min-h-80'} ${disabled ? 'pointer-events-none opacity-50' : ''}`}
       onDragOver={(e) => {
         e.preventDefault();
         setOver(true);
@@ -61,23 +76,35 @@ export function DropZone({
         if (f) onFile(f);
       }}
     >
-      <span className="grid size-11 place-items-center rounded-full bg-surface-2 text-accent transition group-hover:scale-105">
-        <IconUpload />
+      {!compact && (
+        <>
+          <span className={`${corner} top-3 left-3 border-t border-l`} aria-hidden />
+          <span className={`${corner} top-3 right-3 border-t border-r`} aria-hidden />
+          <span className={`${corner} bottom-3 left-3 border-b border-l`} aria-hidden />
+          <span className={`${corner} right-3 bottom-3 border-r border-b`} aria-hidden />
+        </>
+      )}
+      <span
+        className={`grid place-items-center rounded-lg border transition-colors duration-150 ${compact ? 'size-9' : 'mb-2 size-12'} ${
+          over ? 'border-accent bg-accent-fill text-accent-ink' : 'border-line-strong bg-bg text-fg group-hover:border-fg'
+        }`}
+        aria-hidden
+      >
+        <IconUpload width={compact ? 16 : 20} />
       </span>
-      <p className="font-semibold">
-        <button type="button" className="text-accent underline decoration-1 underline-offset-4" onClick={() => inputRef.current?.click()} disabled={disabled}>
-          {label}
-        </button>{' '}
-        <span className="text-muted">or drop it here</span>
+      <p className={`font-display font-semibold tracking-[-0.015em] ${compact ? 'text-base' : 'text-xl'}`}>{over ? 'Release to open' : label}</p>
+      <p className="text-sm text-muted">
+        or drop it here{!compact && <> · paste with <kbd className="kbd">{isMac ? '⌘' : 'Ctrl'}</kbd> <kbd className="kbd">V</kbd></>}
       </p>
-      <p className="text-xs text-faint">{hint ?? 'You can also paste with Ctrl/⌘ + V.'} Stays on your device.</p>
+      {hint && <p className={`font-mono text-xs text-faint ${compact ? '' : 'mt-2'}`}>{hint}</p>}
       <input
         ref={inputRef}
         type="file"
         accept={accept}
         className="sr-only"
         tabIndex={-1}
-        aria-label={label}
+        aria-hidden
+        onClick={(e) => e.stopPropagation()}
         onChange={(e) => {
           const f = e.target.files?.[0];
           if (f) onFile(f);
@@ -159,10 +186,12 @@ export function baseName(name: string) {
 }
 
 export function Alert({ children, tone = 'danger' }: { children: ReactNode; tone?: 'danger' | 'warn' | 'info' }) {
-  const color = tone === 'danger' ? 'text-danger' : tone === 'warn' ? 'text-warn' : 'text-muted';
+  const box = tone === 'danger' ? 'border-danger/30 bg-danger-soft' : tone === 'warn' ? 'border-warn/30 bg-warn-soft' : 'border-line bg-surface-2';
+  const icon = tone === 'danger' ? 'text-danger' : tone === 'warn' ? 'text-warn' : 'text-faint';
   return (
-    <div className={`rounded-xl border border-line bg-surface-2 p-3 text-sm ${color}`} role={tone === 'info' ? 'status' : 'alert'}>
-      {children}
+    <div className={`rise flex gap-2.5 rounded-lg border p-3 text-sm text-fg ${box}`} role={tone === 'info' ? 'status' : 'alert'}>
+      <IconWarn width={16} className={`mt-0.5 shrink-0 ${icon}`} />
+      <div className="min-w-0">{children}</div>
     </div>
   );
 }

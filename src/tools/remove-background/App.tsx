@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import meta, { MODELS } from './meta';
 import { useModelWorker } from '../../lib/useModelWorker';
 import { ModelGate, useCapabilities } from '../../components/kit/ModelGate';
+import { Compare } from '../../components/kit/Compare';
 import { ModelPicker } from '../../components/kit/ModelPicker';
 import { Alert, baseName, downloadBlob, DropZone, fmtSeconds, useElapsed } from '../../components/kit/io';
 import { IconDownload, IconRefresh, IconStop } from '../../components/kit/icons';
@@ -11,7 +12,7 @@ const FILLS = [
   { key: 'none', label: 'Transparent' },
   { key: '#ffffff', label: 'White' },
   { key: '#000000', label: 'Black' },
-  { key: '#f3d9c4', label: 'Sand' },
+  { key: '#e6e8ec', label: 'Studio grey' },
 ] as const;
 
 export default function App() {
@@ -34,7 +35,7 @@ function Remover({ modelKey, onModel }: { modelKey: ModelKey; onModel: (k: Model
   const [original, setOriginal] = useState<ImageBitmap | null>(null);
   const [cutout, setCutout] = useState<HTMLCanvasElement | null>(null);
   const [fill, setFill] = useState<string>('none');
-  const [view, setView] = useState<'result' | 'original'>('result');
+  const [view, setView] = useState<'compare' | 'result' | 'original'>('compare');
   const [error, setError] = useState<string | null>(null);
   const [ms, setMs] = useState(0);
   const previewRef = useRef<HTMLCanvasElement>(null);
@@ -85,7 +86,7 @@ function Remover({ modelKey, onModel }: { modelKey: ModelKey; onModel: (k: Model
         ctx.putImageData(img, 0, 0);
         setCutout(c);
         setMs(out.ms);
-        setView('result');
+        setView('compare');
       } catch (e) {
         if ((e as Error).name !== 'CancelledError') setError((e as Error).message || 'Something went wrong.');
       }
@@ -94,21 +95,28 @@ function Remover({ modelKey, onModel }: { modelKey: ModelKey; onModel: (k: Model
     [w.run],
   );
 
-  // Paint the preview whenever the result, fill or view changes.
+  // Paint the result (with the chosen fill) and the original into their canvases.
+  const origRef = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const c = previewRef.current;
-    const src = view === 'original' ? original : cutout;
-    if (!c || !src) return;
-    c.width = src.width;
-    c.height = src.height;
+    if (!c || !cutout) return;
+    c.width = cutout.width;
+    c.height = cutout.height;
     const ctx = c.getContext('2d')!;
     ctx.clearRect(0, 0, c.width, c.height);
-    if (view === 'result' && fill !== 'none') {
+    if (fill !== 'none') {
       ctx.fillStyle = fill;
       ctx.fillRect(0, 0, c.width, c.height);
     }
-    ctx.drawImage(src as CanvasImageSource, 0, 0);
-  }, [cutout, original, fill, view]);
+    ctx.drawImage(cutout, 0, 0);
+  }, [cutout, fill, view]);
+  useEffect(() => {
+    const c = origRef.current;
+    if (!c || !original) return;
+    c.width = original.width;
+    c.height = original.height;
+    c.getContext('2d')!.drawImage(original, 0, 0);
+  }, [original, cutout, view]);
 
   const exportImage = useCallback(async () => {
     if (!cutout || !file) return;
@@ -157,17 +165,24 @@ function Remover({ modelKey, onModel }: { modelKey: ModelKey; onModel: (k: Model
 
       {error && <Alert>{error}</Alert>}
 
-      {showPreview && (
+      {showPreview && original && (
         <div className="card overflow-hidden">
-          <div className="flex flex-wrap items-center gap-2 border-b border-line p-3">
-            <div className="flex rounded-xl border border-line p-0.5" role="group" aria-label="Preview">
-              {(['result', 'original'] as const).map((v) => (
-                <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)} className={`rounded-lg px-3 py-1 text-sm font-medium capitalize ${view === v ? 'bg-surface-2 text-fg' : 'text-muted'}`} disabled={!cutout}>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line p-3">
+            <div className="flex rounded-lg border border-line bg-bg p-0.5" role="group" aria-label="View">
+              {(['compare', 'result', 'original'] as const).map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  aria-pressed={view === v}
+                  onClick={() => setView(v)}
+                  className={`min-h-8 rounded-md px-3 text-sm font-medium capitalize transition ${view === v ? 'bg-surface-2 text-fg shadow-[inset_0_0_0_1px_var(--line)]' : 'text-muted hover:text-fg'}`}
+                  disabled={!cutout}
+                >
                   {v}
                 </button>
               ))}
             </div>
-            <div className="flex items-center gap-1.5" role="group" aria-label="Background fill">
+            <div className="flex items-center gap-1" role="group" aria-label="Background fill">
               {FILLS.map((f) => (
                 <button
                   key={f.key}
@@ -177,21 +192,25 @@ function Remover({ modelKey, onModel }: { modelKey: ModelKey; onModel: (k: Model
                   aria-pressed={fill === f.key}
                   onClick={() => setFill(f.key)}
                   disabled={!cutout}
-                  className={`size-7 rounded-full border-2 ${fill === f.key ? 'border-accent' : 'border-line'} ${f.key === 'none' ? 'checker' : ''}`}
-                  style={f.key === 'none' ? undefined : { background: f.key }}
-                />
+                  className={`grid size-9 place-items-center rounded-md transition disabled:opacity-40 ${fill === f.key ? 'ring-2 ring-accent' : 'hover:bg-surface-2'}`}
+                >
+                  <span className={`size-6 rounded-[4px] border border-line-strong ${f.key === 'none' ? 'checker' : ''}`} style={f.key === 'none' ? undefined : { background: f.key }} />
+                </button>
               ))}
               <label
-                className={`relative size-7 cursor-pointer overflow-hidden rounded-full border-2 ${fill.startsWith('#') && !FILLS.some((f) => f.key === fill) ? 'border-accent' : 'border-line'}`}
+                className={`relative grid size-9 cursor-pointer place-items-center rounded-md transition ${fill.startsWith('#') && !FILLS.some((f) => f.key === fill) ? 'ring-2 ring-accent' : 'hover:bg-surface-2'} ${!cutout ? 'pointer-events-none opacity-40' : ''}`}
                 title="Custom colour"
-                style={{ background: 'conic-gradient(#ff6b6b, #ffd93d, #6bcb77, #4d96ff, #c77dff, #ff6b6b)' }}
               >
+                <span
+                  className="size-6 rounded-[4px] border border-line-strong"
+                  style={{ background: fill.startsWith('#') && !FILLS.some((f) => f.key === fill) ? fill : 'conic-gradient(from 90deg, #e5484d, #f5a524, #30a46c, #2f5bff, #e5484d)' }}
+                />
                 <span className="sr-only">Custom background colour</span>
                 <input type="color" className="absolute inset-0 size-full cursor-pointer opacity-0" onChange={(e) => setFill(e.target.value)} disabled={!cutout} />
               </label>
             </div>
             <div className="ml-auto flex gap-2">
-              <button type="button" className="btn-quiet" onClick={() => { setOriginal(null); setCutout(null); setFile(null); setQueued(null); }}>
+              <button type="button" className="btn-quiet" onClick={() => { setOriginal(null); setCutout(null); setFile(null); setQueued(null); setError(null); }}>
                 <IconRefresh /> New image
               </button>
               <button type="button" className="btn-primary" onClick={exportImage} disabled={!cutout}>
@@ -199,24 +218,36 @@ function Remover({ modelKey, onModel }: { modelKey: ModelKey; onModel: (k: Model
               </button>
             </div>
           </div>
-          <div className="checker relative grid min-h-64 place-items-center p-3 sm:p-6">
-            <canvas ref={previewRef} className={`max-h-[65vh] max-w-full rounded-lg object-contain ${!cutout ? 'opacity-40' : ''}`} aria-label={cutout ? 'Image with background removed' : 'Original image'} role="img" />
+          <div className="checker relative grid place-items-center p-3 sm:p-6">
+            {cutout && view !== 'original' ? (
+              <Compare
+                aspect={original.width / original.height}
+                enabled={view === 'compare'}
+                labels={['Original', 'Cut-out']}
+                before={<canvas ref={origRef} className="size-full" aria-hidden />}
+                after={<canvas ref={previewRef} className="size-full" role="img" aria-label="Image with the background removed" />}
+              />
+            ) : (
+              <div className="relative overflow-hidden rounded-md" style={{ aspectRatio: String(original.width / original.height), width: `min(100%, calc(68vh * ${original.width / original.height}))` }}>
+                <canvas ref={origRef} className={`size-full transition-opacity duration-200 ${!cutout ? 'opacity-60' : ''}`} role="img" aria-label="Your original image" />
+                {!cutout && <div className="shimmer absolute inset-0" aria-hidden />}
+              </div>
+            )}
             {!cutout && (
-              <div className="absolute inset-0 grid place-items-center">
-                <div className="card flex items-center gap-3 px-4 py-3 text-sm shadow-lg" aria-live="polite">
-                  <span className="size-2 animate-pulse rounded-full bg-accent" />
+              <div className="absolute inset-x-0 bottom-4 flex justify-center px-4">
+                <div className="rise flex items-center gap-3 rounded-lg border border-line bg-surface px-3.5 py-2 text-sm shadow-[var(--shadow)]" aria-live="polite">
                   {queued && w.status !== 'loading'
                     ? 'Download the model above to remove the background.'
                     : w.status === 'loading'
                       ? 'Preparing the model…'
                       : w.busy
-                        ? `Removing background… ${fmtSeconds(elapsed)}`
+                        ? <span className="font-mono tabular-nums">Removing background · {fmtSeconds(elapsed)}</span>
                         : error
-                          ? 'Something went wrong.'
+                          ? 'That didn’t work. See the message above.'
                           : 'Starting…'}
                   {w.busy && (
-                    <button type="button" className="btn-quiet min-h-8 py-1" onClick={w.cancelRun}>
-                      <IconStop width={16} height={16} /> Stop
+                    <button type="button" className="btn-quiet min-h-8 px-2 py-1" onClick={w.cancelRun}>
+                      <IconStop width={16} /> Stop
                     </button>
                   )}
                 </div>
@@ -224,8 +255,10 @@ function Remover({ modelKey, onModel }: { modelKey: ModelKey; onModel: (k: Model
             )}
           </div>
           {cutout && (
-            <p className="border-t border-line px-4 py-2 text-xs text-faint">
-              {cutout.width}×{cutout.height}px · processed on your {w.device === 'webgpu' ? 'GPU' : 'CPU'} in {fmtSeconds(ms / 1000)} · nothing uploaded
+            <p className="flex flex-wrap gap-x-3 border-t border-line px-4 py-2.5 font-mono text-xs text-faint tabular-nums">
+              <span>{cutout.width}×{cutout.height}px</span>
+              <span>{w.device === 'webgpu' ? 'GPU' : 'CPU'} · {fmtSeconds(ms / 1000)}</span>
+              <span className="text-ok">nothing uploaded</span>
             </p>
           )}
         </div>

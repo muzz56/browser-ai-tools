@@ -30,15 +30,15 @@ export function ModelPicker({
           return (
             <label
               key={o.key}
-              className={`flex cursor-pointer gap-3 rounded-xl border p-3 text-sm transition ${
-                value === o.key ? 'border-accent bg-surface-2' : 'border-line hover:border-line-strong'
+              className={`flex cursor-pointer gap-3 rounded-lg border p-3 text-sm transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent ${
+                value === o.key ? 'border-accent bg-accent-soft' : 'border-line bg-surface hover:border-line-strong'
               }`}
             >
-              <input type="radio" name={`picker-${label}`} className="mt-1 accent-[var(--accent)]" checked={value === o.key} onChange={() => onChange(o.key)} />
+              <input type="radio" name={`picker-${label}`} className="mt-0.5 size-4 accent-[var(--accent-fill)] focus-visible:outline-none" checked={value === o.key} onChange={() => onChange(o.key)} />
               <span className="min-w-0">
                 <span className="flex flex-wrap items-baseline gap-x-2 font-semibold">
                   {o.model.name}
-                  <span className="text-xs font-normal text-faint">
+                  <span className="font-mono text-xs font-normal text-faint tabular-nums">
                     {size >= 1000 ? `${(size / 1000).toFixed(1)} GB` : `${Math.round(size)} MB`} · {o.model.license}
                   </span>
                 </span>

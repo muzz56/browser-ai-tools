@@ -22,6 +22,7 @@ const meta: ToolMeta = {
   slug: 'summarize',
   name: 'Summarizer',
   title: 'Summarize text and PDFs, privately',
+  blurb: 'Key points, a paragraph or a TL;DR of text and PDFs.',
   description: 'Get key points, a short summary or a one-line TL;DR of any text or PDF from a small language model running in your browser. Nothing is uploaded.',
   intro:
     'A compact instruction-tuned language model (Qwen2.5, 0.5 billion parameters) runs in a background worker. PDFs are read with Mozilla\'s PDF.js on your device. Long documents are summarised in parts, and those notes are then merged into one summary, so even reports far longer than the model\'s attention span can be condensed.',

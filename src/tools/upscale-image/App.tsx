@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import meta, { MODELS } from './meta';
 import { useModelWorker } from '../../lib/useModelWorker';
 import { ModelGate, ProgressBar } from '../../components/kit/ModelGate';
+import { Compare } from '../../components/kit/Compare';
 import { ModelPicker } from '../../components/kit/ModelPicker';
 import { Alert, baseName, downloadBlob, DropZone, fmtSeconds, useElapsed } from '../../components/kit/io';
 import { IconDownload, IconRefresh, IconStop } from '../../components/kit/icons';
@@ -26,7 +27,6 @@ function Upscaler({ modelKey, onModel }: { modelKey: ModelKey; onModel: (k: Mode
   const [result, setResult] = useState<{ url: string; blob: Blob; width: number; height: number; ms: number } | null>(null);
   const [tiles, setTiles] = useState<{ done: number; total: number } | null>(null);
   const [queued, setQueued] = useState(false);
-  const [split, setSplit] = useState(50);
   const [note, setNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const elapsed = useElapsed(w.busy);
@@ -43,7 +43,6 @@ function Upscaler({ modelKey, onModel }: { modelKey: ModelKey; onModel: (k: Mode
         const copy = await createImageBitmap(bmp);
         const r = await w.run<{ blob: Blob; width: number; height: number; ms: number }>({ bitmap: copy }, (p: { done: number; total: number }) => setTiles(p), [copy]);
         setResult({ ...r, url: URL.createObjectURL(r.blob) });
-        setSplit(50);
       } catch (e) {
         if ((e as Error).name !== 'CancelledError') setError((e as Error).message);
       } finally {
@@ -127,7 +126,7 @@ function Upscaler({ modelKey, onModel }: { modelKey: ModelKey; onModel: (k: Mode
           <div className="flex flex-wrap items-center gap-2 border-b border-line p-3 text-sm">
             <p className="mr-auto min-w-0 truncate">
               <span className="font-semibold">{file?.name}</span>{' '}
-              <span className="text-faint">
+              <span className="font-mono text-xs text-faint tabular-nums">
                 {bitmap.width}×{bitmap.height} → {bitmap.width * 2}×{bitmap.height * 2}
               </span>
             </p>
@@ -140,27 +139,26 @@ function Upscaler({ modelKey, onModel }: { modelKey: ModelKey; onModel: (k: Mode
           </div>
 
           <div className="checker relative grid place-items-center p-3 sm:p-6">
-            <div className="relative max-h-[70vh] overflow-hidden rounded-lg" style={{ aspectRatio: `${bitmap.width} / ${bitmap.height}`, width: `min(100%, calc(70vh * ${bitmap.width / bitmap.height}))` }}>
-              <img src={result?.url ?? srcUrl} alt="Upscaled result" className="absolute inset-0 size-full object-contain" style={{ imageRendering: result ? 'auto' : 'pixelated' }} />
-              {result && (
-                <>
-                  <img src={srcUrl} alt="Original, stretched for comparison" className="absolute inset-0 size-full object-contain" style={{ clipPath: `inset(0 ${100 - split}% 0 0)`, imageRendering: 'pixelated' }} />
-                  <div className="pointer-events-none absolute inset-y-0 w-0.5 bg-white/90 shadow" style={{ left: `${split}%` }} aria-hidden />
-                  <span className="pointer-events-none absolute top-2 left-2 rounded bg-black/60 px-2 py-0.5 text-xs text-white">Original</span>
-                  <span className="pointer-events-none absolute top-2 right-2 rounded bg-black/60 px-2 py-0.5 text-xs text-white">2× AI</span>
-                </>
-              )}
-              {!result && (
-                <div className="absolute inset-0 grid place-items-center bg-black/30">
-                  <div className="card w-64 space-y-2 p-4 text-sm" aria-live="polite">
+            {result ? (
+              <Compare
+                aspect={bitmap.width / bitmap.height}
+                labels={['Original', '2× model']}
+                before={<img src={srcUrl} alt="" className="size-full object-contain" style={{ imageRendering: 'pixelated' }} draggable={false} />}
+                after={<img src={result.url} alt="Upscaled result" className="size-full object-contain" draggable={false} />}
+              />
+            ) : (
+              <div className="relative overflow-hidden rounded-md" style={{ aspectRatio: `${bitmap.width} / ${bitmap.height}`, width: `min(100%, calc(68vh * ${bitmap.width / bitmap.height}))` }}>
+                <img src={srcUrl} alt="Your original image" className="size-full object-contain opacity-60" style={{ imageRendering: 'pixelated' }} />
+                <div className="absolute inset-x-0 bottom-4 flex justify-center px-4">
+                  <div className="rise w-72 space-y-2 rounded-lg border border-line bg-surface p-3.5 text-sm shadow-[var(--shadow)]" aria-live="polite">
                     {tiles ? (
                       <>
-                        <div className="flex items-center justify-between">
-                          <span>
-                            Tile {tiles.done} of {tiles.total} · {fmtSeconds(elapsed)}
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono text-xs tabular-nums">
+                            Tile {tiles.done}/{tiles.total} · {fmtSeconds(elapsed)}
                           </span>
-                          <button type="button" className="btn-quiet min-h-7 px-2 py-0.5" onClick={w.cancelRun}>
-                            <IconStop width={14} height={14} /> Stop
+                          <button type="button" className="btn-quiet min-h-8 px-2 py-0.5" onClick={w.cancelRun}>
+                            <IconStop width={14} /> Stop
                           </button>
                         </div>
                         <ProgressBar value={tiles.done / tiles.total} label="Upscaling progress" />
@@ -171,19 +169,15 @@ function Upscaler({ modelKey, onModel }: { modelKey: ModelKey; onModel: (k: Mode
                     )}
                   </div>
                 </div>
-              )}
-            </div>
+              </div>
+            )}
           </div>
           {result && (
-            <div className="border-t border-line px-4 py-3">
-              <label className="flex items-center gap-3 text-sm text-muted">
-                <span className="shrink-0">Compare</span>
-                <input type="range" min={0} max={100} value={split} onChange={(e) => setSplit(Number(e.target.value))} className="w-full accent-[var(--accent)]" aria-label="Before and after comparison" />
-              </label>
-              <p className="mt-1 text-xs text-faint">
-                {result.width}×{result.height}px · upscaled on your {w.device === 'webgpu' ? 'GPU' : 'CPU'} in {fmtSeconds(result.ms / 1000)} · nothing uploaded
-              </p>
-            </div>
+            <p className="flex flex-wrap gap-x-3 border-t border-line px-4 py-2.5 font-mono text-xs text-faint tabular-nums">
+              <span>{result.width}×{result.height}px</span>
+              <span>{w.device === 'webgpu' ? 'GPU' : 'CPU'} · {fmtSeconds(result.ms / 1000)}</span>
+              <span className="text-ok">nothing uploaded</span>
+            </p>
           )}
         </div>
       )}

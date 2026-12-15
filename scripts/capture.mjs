@@ -42,6 +42,14 @@ async function feed(page, url, name, type) {
   );
 }
 
+/** Scroll so the tool itself sits just under the sticky header. */
+async function toTool(page) {
+  await page.evaluate(() => {
+    const el = document.querySelector('main section[aria-label]');
+    if (el) window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 72);
+  });
+}
+
 async function clickText(page, re) {
   await page.evaluate((src) => {
     const r = new RegExp(src);
@@ -55,37 +63,59 @@ async function og() {
   await page.setViewport({ width: 1200, height: 630, deviceScaleFactor: 1 });
   await page.goto(BASE, { waitUntil: 'networkidle0' });
   const tools = await page.evaluate(() =>
-    [...document.querySelectorAll('#tool-grid > li')].map((li) => ({
-      slug: li.querySelector('a').getAttribute('href').split('/').filter(Boolean).pop(),
-      name: li.querySelector('h3').textContent.trim(),
-      desc: li.querySelector('p').textContent.trim(),
-      icon: li.querySelector('svg').outerHTML,
-    })),
+    [...document.querySelectorAll('#tool-grid > li')].map((li, i) => {
+      const q = (k) => li.querySelector(`[data-og="${k}"]`)?.textContent.trim() ?? '';
+      return {
+        slug: li.querySelector('a').getAttribute('href').split('/').filter(Boolean).pop(),
+        no: String(i + 1).padStart(2, '0'),
+        name: li.querySelector('h3').textContent.trim(),
+        desc: q('blurb'),
+        cat: q('cat'),
+        size: q('size'),
+        hw: q('hw'),
+        icon: li.querySelector('[data-og="icon"] svg').outerHTML,
+      };
+    }),
   );
-  const cards = [{ slug: '', name: 'AI tools that never upload your files.', desc: 'Background removal, transcription, OCR, alt text, summaries, private chat and more. Models download once and run on your device.', icon: '' }, ...tools];
-  for (const c of cards) {
-    await page.evaluate((card) => {
-      document.documentElement.dataset.theme = 'dark';
-      document.body.innerHTML = `
-        <div style="width:1200px;height:630px;box-sizing:border-box;padding:72px 80px;display:flex;flex-direction:column;justify-content:space-between;
-          background:radial-gradient(900px 420px at 80% -10%, #3a1a0b, transparent 70%), #100d0b;color:#f5ede4;font-family:'Inter Variable',sans-serif">
-          <div style="display:flex;align-items:center;gap:16px;font-family:'Fraunces Variable',serif;font-size:34px;font-weight:600">
-            <svg width="44" height="44" viewBox="0 0 32 32"><defs><linearGradient id="g" x1="0" y1="1" x2=".4" y2="0"><stop offset="0" stop-color="#ff8a4c"/><stop offset="1" stop-color="#ffc46b"/></linearGradient></defs><path d="M4 14.5 16 5l12 9.5V27a1.5 1.5 0 0 1-1.5 1.5h-21A1.5 1.5 0 0 1 4 27V14.5Z" fill="none" stroke="#f5ede4" stroke-width="2" stroke-linejoin="round"/><path d="M16 13.5c.4 2.6 3.8 4.1 3.8 7.6a3.8 3.8 0 0 1-7.6 0c0-1.6.8-2.6 1.6-3.3.1 1.2.8 1.9 1.5 1.9-.2-2.4-.4-4.2.7-6.2Z" fill="url(#g)"/></svg>
-            Hearthbench
+  const home = {
+    slug: '',
+    no: '',
+    name: 'AI tools that <span style="color:#7c9bff">never upload</span> your files.',
+    desc: 'Background removal, transcription, OCR, alt text, summaries, private chat and more. Models download once and run on your device.',
+    cat: `${tools.length} tools`,
+    size: 'Free',
+    hw: 'GPU or CPU',
+    icon: '',
+  };
+  const mark = (s) =>
+    `<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path fill="#f1f3f6" fill-rule="evenodd" d="M4 2h16a2 2 0 0 1 2 2v18h-6.5v-6.5a3.5 3.5 0 0 0-7 0V22H2V4a2 2 0 0 1 2-2Z"/><rect x="10.25" y="17.25" width="3.5" height="3.5" rx=".6" fill="#2f5bff"/></svg>`;
+  for (const c of [home, ...tools]) {
+    await page.evaluate(
+      (card, logo) => {
+        document.documentElement.dataset.theme = 'dark';
+        const fact = (k, v, ok) =>
+          `<div><div style="font:500 15px 'JetBrains Mono Variable',monospace;letter-spacing:.12em;text-transform:uppercase;color:#7e8694">${k}</div><div style="margin-top:6px;font:500 24px 'JetBrains Mono Variable',monospace;color:${ok ? '#4fd18b' : '#f1f3f6'}">${v}</div></div>`;
+        document.body.innerHTML = `
+        <div style="width:1200px;height:630px;box-sizing:border-box;padding:64px 72px 56px;display:flex;flex-direction:column;background:#0a0b0d;color:#f1f3f6;font-family:'Inter Variable',sans-serif">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div style="display:flex;align-items:center;gap:14px;font:600 30px 'Schibsted Grotesk Variable',sans-serif;letter-spacing:-.02em">${logo}Hearthbench</div>
+            <div style="font:500 16px 'JetBrains Mono Variable',monospace;letter-spacing:.12em;text-transform:uppercase;color:#7e8694">${card.no ? `Tool ${card.no} / ${card.cat}` : 'On-device AI tools'}</div>
           </div>
-          <div>
-            ${card.icon ? `<div style="color:#ff8a4c;margin-bottom:20px;transform:scale(2.4);transform-origin:left top;height:48px">${card.icon}</div>` : ''}
-            <div style="font-family:'Fraunces Variable',serif;font-size:${card.slug ? 76 : 84}px;line-height:1.02;font-weight:600;letter-spacing:-0.02em;max-width:1000px">${card.name}</div>
-            <div style="margin-top:22px;font-size:28px;line-height:1.35;color:#b0a396;max-width:980px">${card.desc}</div>
+          <div style="flex:1;display:flex;flex-direction:column;justify-content:center">
+            ${card.icon ? `<div style="width:64px;height:64px;border:1.5px solid #353a44;border-radius:12px;display:grid;place-items:center;margin-bottom:28px;color:#f1f3f6"><div style="transform:scale(1.6)">${card.icon}</div></div>` : ''}
+            <div style="font:600 ${card.slug ? 80 : 86}px/1 'Schibsted Grotesk Variable',sans-serif;letter-spacing:-.04em;max-width:1040px">${card.name}</div>
+            <div style="margin-top:22px;font-size:29px;line-height:1.35;color:#a6adb9;max-width:960px">${card.desc}</div>
           </div>
-          <div style="display:flex;gap:12px;font-size:22px;color:#7fd6a4">
-            <span style="border:1.5px solid #2f5b43;border-radius:999px;padding:6px 18px">Runs on your device</span>
-            <span style="border:1.5px solid #342c26;border-radius:999px;padding:6px 18px;color:#b0a396">No uploads · No sign-up · Free</span>
+          <div style="display:flex;gap:64px;border-top:1.5px solid #f1f3f6;padding-top:20px">
+            ${fact('Uploads', '0 bytes', true)}${fact('Runs on', 'Your device')}${fact(card.slug ? 'Model' : 'Cost', card.size)}${fact('Hardware', card.hw)}
           </div>
         </div>`;
-    }, c);
+      },
+      c,
+      mark(40),
+    );
     await page.evaluate(() => document.fonts.ready);
-    await sleep(150);
+    await sleep(200);
     const file = c.slug ? `public/og/${c.slug}.png` : 'public/og.png';
     await page.screenshot({ path: file, clip: { x: 0, y: 0, width: 1200, height: 630 } });
     console.log('og:', file);
@@ -113,7 +143,7 @@ async function shots() {
     await waitText(page, 'Model ready');
     await feed(page, `${SAMPLES}portrait-of-woman.jpg`, 'portrait.jpg', 'image/jpeg');
     await waitText(page, 'nothing uploaded');
-    await page.evaluate(() => window.scrollTo(0, 200));
+    await toTool(page);
     await sleep(500);
     await page.screenshot({ path: 'docs/screenshots/remove-background.png' });
     console.log('shot: remove-background');
@@ -127,7 +157,7 @@ async function shots() {
     await waitText(page, 'Model ready');
     await feed(page, `${SAMPLES}ted_60_16k.wav`, 'ted-talk.wav', 'audio/wav');
     await waitText(page, 'nothing uploaded', 240000);
-    await page.evaluate(() => window.scrollTo(0, 330));
+    await toTool(page);
     await sleep(500);
     await page.screenshot({ path: 'docs/screenshots/transcribe.png' });
     console.log('shot: transcribe');
@@ -141,7 +171,7 @@ async function shots() {
     await clickText(page, /Download NER|Load model/);
     await waitText(page, 'Model ready');
     await sleep(3000);
-    await page.evaluate(() => window.scrollTo(0, 300));
+    await toTool(page);
     await sleep(500);
     await page.screenshot({ path: 'docs/screenshots/redact-pii.png' });
     console.log('shot: redact-pii');
@@ -158,7 +188,7 @@ async function shots() {
       await page.type('#chat-in', 'Give me three ideas for a 20-minute dinner with chickpeas.');
       await page.keyboard.press('Enter');
       await waitText(page, 'tok/s', 180000);
-      await page.evaluate(() => window.scrollTo(0, 220));
+      await toTool(page);
       await sleep(500);
       await page.screenshot({ path: 'docs/screenshots/private-chat.png' });
       console.log('shot: private-chat');

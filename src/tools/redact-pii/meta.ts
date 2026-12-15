@@ -15,6 +15,7 @@ const meta: ToolMeta = {
   slug: 'redact-pii',
   name: 'PII redactor',
   title: 'Redact personal information from text, privately',
+  blurb: 'Mask names, emails, cards and addresses before you share.',
   description: 'Find and mask names, emails, phone numbers, addresses and card numbers in any text, using AI plus pattern matching in your browser. Nothing is uploaded.',
   intro:
     'Two detectors work together. Pattern rules instantly catch structured data: emails, phone numbers, card numbers (checked with the Luhn algorithm), SSNs and SINs, IBANs (checksum-validated), IP addresses, postal codes and street addresses. A named-entity recognition model then finds the things patterns can\'t: people\'s names, places and organisations. Everything runs in this tab, which is the point: you shouldn\'t have to upload sensitive text to find out what is sensitive in it.',

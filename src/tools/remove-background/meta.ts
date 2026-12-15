@@ -29,6 +29,7 @@ const meta: ToolMeta = {
   slug: 'remove-background',
   name: 'Background remover',
   title: 'Remove image backgrounds, privately',
+  blurb: 'Cut-outs to a transparent PNG or a solid colour.',
   description: 'Cut out people, products and pets to a transparent PNG with an AI model that runs in your browser. Your photo is never uploaded.',
   intro:
     'A segmentation model looks at every pixel and predicts how likely it is to belong to the foreground. That soft mask becomes the alpha channel of your image, so hair and edges stay smooth. The model and your photo both stay in this tab.',

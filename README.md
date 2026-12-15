@@ -31,6 +31,17 @@ Only models whose licences allow commercial use are included (for example, BRIA'
 
 **Only Private AI chat requires WebGPU.** Everything else runs on any modern browser with WebAssembly and uses WebGPU when it's there. If a GPU can't run a model's kernels, the worker automatically falls back to the CPU.
 
+## Design
+
+Mostly monochrome with one signal-blue accent (`#2F5BFF`), cool neutrals, hairline rules instead of shadows, and mono type for every number, so each tool reads like a focused instrument. Every tool page has a large drop zone (with paste), an instant preview, a consent card showing size, licence, hardware and cache status, live download speed and time left, and before/after sliders where they help (background removal, upscaling). Tokens live in one place: [`src/styles/global.css`](src/styles/global.css).
+
+| Before (v1) | After (v2) |
+| --- | --- |
+| ![v1 home page](docs/design/before-home-1440-dark.png) | ![v2 home page](docs/design/after-home-1440-dark.png) |
+| ![v1 tool page, light](docs/design/before-tool-1440-light.png) | ![v2 tool page, light](docs/design/after-tool-1440-light.png) |
+
+The critique behind the change is in [`docs/design/CRITIQUE.md`](docs/design/CRITIQUE.md).
+
 ## How it works
 
 - **Consent before download.** Every tool shows the model's size and licence and fetches nothing until you press "Download model (xx MB)". Downloads stream progress and can be cancelled. Phones get a warning before large downloads.
@@ -55,8 +66,8 @@ See [`src/tools/remove-background/`](src/tools/remove-background) for a compact 
 
 - [Astro 7](https://astro.build) static output with [React 19](https://react.dev) islands (one lazy JS chunk per tool), TypeScript and [Tailwind CSS 4](https://tailwindcss.com)
 - [Transformers.js 4](https://github.com/huggingface/transformers.js) on [ONNX Runtime Web](https://onnxruntime.ai) (WebGPU + WASM), [WebLLM](https://github.com/mlc-ai/web-llm), [tesseract.js](https://github.com/naptha/tesseract.js), [PDF.js](https://mozilla.github.io/pdf.js/)
-- Self-hosted fonts (Fraunces, Inter) with no third-party requests except model downloads from Hugging Face and the WebLLM/Tesseract runtime files
-- Dark theme by default with a light theme; responsive from 360 px; keyboard and screen-reader friendly (skip link, labelled controls, live regions, reduced-motion support)
+- Self-hosted fonts (Schibsted Grotesk for display, Inter for text, JetBrains Mono for numbers) and [Lucide](https://lucide.dev) icons. There are no third-party requests except model downloads from Hugging Face and the WebLLM/Tesseract runtime files
+- Dark theme by default plus a designed light theme; responsive from 360 px; keyboard and screen-reader friendly (skip link, labelled controls, live regions, arrow-key navigation on the tool index, reduced-motion support)
 
 ## Develop
 

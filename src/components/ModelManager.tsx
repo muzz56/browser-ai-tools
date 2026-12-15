@@ -43,7 +43,7 @@ export default function ModelManager() {
     <div className="space-y-4">
       <div className="card flex flex-wrap items-center gap-4 p-5">
         <div className="mr-auto">
-          <p className="font-display text-3xl font-semibold tabular-nums">{items === null ? '…' : formatBytes(total)}</p>
+          <p className="font-mono text-3xl font-medium tracking-tight tabular-nums">{items === null ? "…" : formatBytes(total)}</p>
           <p className="text-sm text-muted">
             of AI models stored by this site in your browser
             {est.quota ? ` · ${formatBytes(est.usage)} used of ${formatBytes(est.quota)} available to this site` : ''}
@@ -70,7 +70,7 @@ export default function ModelManager() {
       </div>
 
       {persisted === false && !empty && (
-        <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-surface p-4 text-sm">
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-surface p-4 text-sm">
           <p className="mr-auto text-muted">Browsers may clear cached models when storage runs low. Ask yours to keep them?</p>
           <button type="button" className="btn-ghost" onClick={async () => setPersisted(await requestPersistence())}>
             Keep models
@@ -80,8 +80,9 @@ export default function ModelManager() {
 
       {empty && (
         <div className="card p-8 text-center text-muted">
-          <p className="font-display text-xl text-fg">No models downloaded yet.</p>
-          <p className="mt-1 text-sm">When you use a tool, its model is cached here so it loads instantly next time.</p>
+          <p className="font-display text-xl tracking-[-0.015em] text-fg">No models on this device yet.</p>
+          <p className="mx-auto mt-1 max-w-md text-sm">When you use a tool, its model is cached here so it loads instantly next time. You can delete it whenever you like.</p>
+          <a href={import.meta.env.BASE_URL} className="btn-primary mt-5">Browse the tools</a>
         </div>
       )}
 
@@ -94,11 +95,11 @@ export default function ModelManager() {
                 <div className="mr-auto min-w-0">
                   <p className="font-semibold">{info?.name ?? m.repo}</p>
                   <p className="truncate text-xs text-faint">
-                    <code>{m.repo}</code> · {m.files} file{m.files === 1 ? '' : 's'} · {m.source}
+                    <code className="font-mono">{m.repo}</code> · {m.files} file{m.files === 1 ? '' : 's'} · {m.source}
                     {info ? ` · ${info.license} · used by ${info.tools}` : ''}
                   </p>
                 </div>
-                <span className="text-sm tabular-nums text-muted">{formatBytes(m.bytes)}</span>
+                <span className="font-mono text-sm text-muted tabular-nums">{formatBytes(m.bytes)}</span>
                 <button type="button" className="btn-quiet text-danger" onClick={() => void remove(m.repo)} disabled={busy !== null} aria-label={`Delete ${info?.name ?? m.repo}`}>
                   <IconTrash width={16} height={16} /> {busy === m.repo ? 'Deleting…' : 'Delete'}
                 </button>
@@ -116,7 +117,7 @@ export default function ModelManager() {
                 <p className="font-semibold">Tesseract language data: {t.lang}</p>
                 <p className="text-xs text-faint">tesseract.js · Apache-2.0 · used by Image to text (OCR)</p>
               </div>
-              <span className="text-sm tabular-nums text-muted">{formatBytes(t.bytes)}</span>
+              <span className="font-mono text-sm text-muted tabular-nums">{formatBytes(t.bytes)}</span>
               <button
                 type="button"
                 className="btn-quiet text-danger"

@@ -15,6 +15,7 @@ const meta: ToolMeta = {
   slug: 'image-to-text',
   name: 'Image to text (OCR)',
   title: 'Extract text from images and screenshots, privately',
+  blurb: 'Copy text out of screenshots, scans and photos.',
   description: 'Copy text out of screenshots, scanned pages and photos with an OCR neural network that runs in your browser. Nothing is uploaded.',
   intro:
     'Optical character recognition finds lines of text in your image and reads them with a small LSTM neural network (Tesseract 5, compiled to WebAssembly). Small screenshots are upscaled first so tiny UI text reads cleanly. Everything happens inside this tab.',

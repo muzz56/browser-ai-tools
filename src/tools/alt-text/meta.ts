@@ -16,6 +16,7 @@ const meta: ToolMeta = {
   slug: 'alt-text',
   name: 'Alt text generator',
   title: 'Generate alt text and image captions, privately',
+  blurb: 'Alt text and detailed descriptions for any image.',
   description: 'Write accessible alt text and detailed image descriptions with a vision-language model that runs in your browser. Your images are never uploaded.',
   intro:
     'Florence-2 is a compact vision-language model from Microsoft. It encodes your image into visual tokens and writes a caption one word at a time, at the level of detail you choose. Short captions make good alt text; detailed ones work for product listings, image archives or describing a chart to someone who can\'t see it.',

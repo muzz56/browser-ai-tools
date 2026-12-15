@@ -5,7 +5,7 @@ import { useModelWorker } from '../../lib/useModelWorker';
 import { pdfToText } from '../../lib/pdf';
 import { ModelGate, ProgressBar } from '../../components/kit/ModelGate';
 import { Alert, CopyButton, DownloadButton, DropZone, fmtSeconds, useElapsed } from '../../components/kit/io';
-import { IconSpark, IconStop } from '../../components/kit/icons';
+import { IconSummary, IconStop } from '../../components/kit/icons';
 
 const STYLES: { key: Style; label: string }[] = [
   { key: 'bullets', label: 'Key points' },
@@ -137,7 +137,7 @@ export default function App() {
               </button>
             )}
             <button type="button" className="btn-primary ml-auto" onClick={start} disabled={!text.trim() || w.busy || w.status === 'loading'}>
-              <IconSpark /> Summarise
+              <IconSummary /> Summarise
             </button>
           </div>
         </div>

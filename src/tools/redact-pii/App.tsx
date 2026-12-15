@@ -4,7 +4,7 @@ import { detectPatterns, redact, resolve, TYPE_INFO, type MaskStyle, type PiiTyp
 import { useModelWorker } from '../../lib/useModelWorker';
 import { ModelGate } from '../../components/kit/ModelGate';
 import { Alert, CopyButton, DownloadButton, DropZone } from '../../components/kit/io';
-import { IconSpark } from '../../components/kit/icons';
+import { IconModel } from '../../components/kit/icons';
 
 const SAMPLE = `Hi Priya,
 
@@ -117,7 +117,7 @@ export default function App() {
         onCancel={w.cancelLoad}
         noun="NER model"
         picker={
-          <p className="mb-3 rounded-xl bg-surface-2 px-3 py-2 text-sm text-muted">
+          <p className="mb-3 rounded-lg border border-line bg-surface-2 px-3 py-2 text-sm text-muted">
             <strong className="text-fg">Pattern detection is already on</strong> (emails, phones, cards, IDs, IBANs, IPs, addresses). The optional AI model
             adds names, places and organisations.
           </p>
@@ -164,7 +164,12 @@ export default function App() {
                     <span className="size-2 rounded-full" style={{ background: enabled[t] ? info.color : 'transparent', boxShadow: `inset 0 0 0 1.5px ${info.color}` }} aria-hidden />
                     {info.label}
                     {counts[t] ? <span className="tabular-nums text-faint">{counts[t]}</span> : null}
-                    {info.ai && <IconSpark width={12} height={12} className="text-accent" aria-label="AI" />}
+                    {info.ai && (
+                      <span title="Found by the on-device model" className="inline-flex">
+                        <IconModel width={12} className="text-faint" />
+                        <span className="sr-only">(model)</span>
+                      </span>
+                    )}
                   </label>
                 );
               })}

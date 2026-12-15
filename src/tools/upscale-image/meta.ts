@@ -27,6 +27,7 @@ const meta: ToolMeta = {
   slug: 'upscale-image',
   name: 'Image upscaler 2×',
   title: 'Upscale images 2× with AI, privately',
+  blurb: 'Twice the resolution for photos and screenshots.',
   description: 'Double the resolution of photos, screenshots and artwork with a super-resolution model running in your browser. Your images are never uploaded.',
   intro:
     'Swin2SR is a super-resolution transformer: instead of just stretching pixels, it predicts the detail a sharper version of the image would have. Your image is cut into overlapping tiles, each tile is upscaled on your device, and the tiles are blended back together, so even large images fit in memory.',

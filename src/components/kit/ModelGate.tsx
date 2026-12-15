@@ -1,9 +1,9 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { GpuNeed, ModelInfo } from '../../tools/types';
 import type { DownloadProgress, ModelStatus } from '../../lib/useModelWorker';
 import { getCapabilities, type Capabilities } from '../../lib/capabilities';
 import { formatBytes } from '../../lib/model-cache';
-import { IconChip, IconDownload, IconWarn, IconX } from './icons';
+import { IconCheck, IconChip, IconDownload, IconWarn, IconX } from './icons';
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -19,29 +19,52 @@ function fmtMB(mb: number) {
   return mb >= 1000 ? `${(mb / 1000).toFixed(1)} GB` : `${Math.round(mb)} MB`;
 }
 
+function fmtEta(s: number) {
+  if (!isFinite(s) || s <= 0) return '';
+  if (s < 60) return `${Math.max(1, Math.round(s))} s left`;
+  return `${Math.round(s / 60)} min left`;
+}
+
+/** A thin, square-ended bar. `null` means "working, size unknown". */
 export function ProgressBar({ value, label }: { value: number | null; label: string }) {
   const pct = value == null ? null : Math.max(0, Math.min(100, value * 100));
   return (
-    <div>
-      <div
-        className="relative h-2.5 overflow-hidden rounded-full bg-surface-2"
-        role="progressbar"
-        aria-label={label}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={pct == null ? undefined : Math.round(pct)}
-      >
-        {pct == null ? (
-          <div className="shimmer absolute inset-0" />
-        ) : (
-          <div
-            className="h-full rounded-full transition-[width] duration-200"
-            style={{ width: `${pct}%`, background: 'linear-gradient(90deg, var(--accent), var(--accent-2))' }}
-          />
-        )}
-      </div>
+    <div
+      className="relative h-1.5 overflow-hidden rounded-[2px] bg-surface-2"
+      role="progressbar"
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={pct == null ? undefined : Math.round(pct)}
+    >
+      {pct == null ? (
+        <div className="shimmer absolute inset-0" />
+      ) : (
+        <div className="h-full bg-accent-fill transition-[width] duration-200 ease-out" style={{ width: `${pct}%` }} />
+      )}
     </div>
   );
+}
+
+/** Download speed over the last ~2 seconds, in bytes per second. */
+function useSpeed(loaded: number, active: boolean) {
+  const samples = useRef<{ t: number; b: number }[]>([]);
+  const [speed, setSpeed] = useState(0);
+  useEffect(() => {
+    if (!active) {
+      samples.current = [];
+      setSpeed(0);
+      return;
+    }
+    const now = performance.now();
+    const list = samples.current;
+    list.push({ t: now, b: loaded });
+    while (list.length > 2 && now - list[0].t > 2500) list.shift();
+    const first = list[0];
+    const dt = (now - first.t) / 1000;
+    if (dt > 0.4) setSpeed(Math.max(0, (loaded - first.b) / dt));
+  }, [loaded, active]);
+  return speed;
 }
 
 interface ModelGateProps {
@@ -61,9 +84,19 @@ interface ModelGateProps {
   noun?: string;
 }
 
+function Fact({ k, children }: { k: string; children: ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <dt className="label mb-0.5">{k}</dt>
+      <dd className="truncate font-mono text-sm text-fg tabular-nums">{children}</dd>
+    </div>
+  );
+}
+
 /**
- * The consent gate: nothing is fetched until the user presses "Download model (xx MB)".
- * Shows streaming progress with cancel, cached state, WebGPU requirements and a mobile warning.
+ * The consent gate: nothing is fetched until the user presses "Download model · xx MB".
+ * Shows size, licence, where it runs and whether it's cached; then live progress with speed,
+ * time left and cancel; then a compact "ready" line.
  */
 export function ModelGate(p: ModelGateProps) {
   const caps = useCapabilities();
@@ -73,47 +106,73 @@ export function ModelGate(p: ModelGateProps) {
   const noun = p.noun ?? (p.models.length > 1 ? 'models' : 'model');
   const gpuMissing = p.gpu === 'required' && caps && !caps.webgpu;
   const mobileHeavy = caps?.mobile && totalMB > 150;
+  const loading = p.status === 'loading';
+  const speed = useSpeed(p.progress.loaded, loading && !p.cached);
+  const licences = [...new Set(p.models.map((m) => m.license))].join(', ');
+  const where = p.gpu === 'none' ? 'CPU' : onGpu ? 'GPU · WebGPU' : caps ? 'CPU · WebAssembly' : '…';
 
   if (p.status === 'ready') {
     return (
-      <div className="flex flex-wrap items-center gap-2 text-sm text-muted" aria-live="polite">
-        <span className="chip border-transparent bg-surface-2 text-ok">
-          <span className="size-1.5 rounded-full bg-ok" aria-hidden /> Model ready
+      <div className="rise flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm" aria-live="polite">
+        <span className="inline-flex items-center gap-1.5 font-medium text-ok">
+          <IconCheck width={16} /> Model ready
         </span>
-        <span className="chip">
-          <IconChip width={14} height={14} />
-          {p.device === 'webgpu' ? 'WebGPU' : 'WebAssembly (CPU)'}
-          {p.info ? ` · ${p.info}` : ''}
+        <span className="inline-flex items-center gap-1.5 text-muted">
+          <IconChip width={14} />
+          <span className="font-mono text-xs">
+            {p.device === 'webgpu' ? 'WebGPU' : 'WebAssembly · CPU'}
+            {p.info ? ` · ${p.info}` : ''}
+          </span>
         </span>
-        <span className="text-xs text-faint">{p.models.map((m) => m.name).join(' + ')}</span>
+        <span className="text-xs text-faint">{p.models.map((m) => m.name).join(' + ')} · cached on this device</span>
       </div>
     );
   }
 
-  if (p.status === 'loading') {
+  if (loading) {
     const { loaded, text } = p.progress;
     // Files are discovered one by one, so the reported total grows during the download.
     // Use the expected model size as a floor so the bar doesn't jump back and forth.
     const total = Math.max(p.progress.total, p.cached ? 0 : totalMB * 1e6 * 0.97);
     const frac = total > 0 ? Math.min(1, loaded / total) : null;
     const fromCache = !!p.cached;
+    const preparing = frac != null && frac >= 1;
+    const eta = speed > 0 && frac != null && !preparing ? fmtEta((total - loaded) / speed) : '';
     return (
-      <div className="card p-4 sm:p-5" aria-live="polite">
+      <div className="card rise p-4 sm:p-5" aria-live="polite">
         <div className="mb-3 flex items-center justify-between gap-3">
-          <p className="text-sm font-semibold">
-            {fromCache ? `Loading ${noun} from this device…` : `Downloading ${noun}…`}
-          </p>
-          <button type="button" className="btn-quiet min-h-8 py-1" onClick={p.onCancel}>
-            <IconX width={16} height={16} /> Cancel
+          <div className="min-w-0">
+            <p className="text-sm font-semibold">
+              {preparing ? `Preparing the ${noun}…` : fromCache ? `Loading the ${noun} from this device…` : `Downloading the ${noun}…`}
+            </p>
+            <p className="mt-0.5 truncate text-xs text-faint">
+              {preparing ? 'The first run compiles GPU shaders; later runs start faster.' : text || p.models.map((m) => m.name).join(' + ')}
+            </p>
+          </div>
+          <button type="button" className="btn-ghost min-h-9 shrink-0 px-3 py-1" onClick={p.onCancel}>
+            <IconX width={16} /> Cancel
           </button>
         </div>
-        <ProgressBar value={frac != null && frac < 1 ? frac : null} label={`Downloading ${noun}`} />
-        <div className="mt-2 flex flex-wrap justify-between gap-2 text-xs text-faint tabular-nums">
+        <ProgressBar value={frac != null && !preparing ? frac : null} label={`Downloading ${noun}`} />
+        <div className="mt-2 flex flex-wrap justify-between gap-x-4 gap-y-1 font-mono text-xs text-muted tabular-nums">
           <span>
-            {loaded > 0 ? `${formatBytes(loaded)} of ${formatBytes(total)}` : fromCache ? 'Reading from cache' : 'Connecting'}
-            {frac != null && frac >= 1 ? ' · preparing the model (first run compiles GPU shaders)…' : ''}
+            {loaded > 0 ? (
+              <>
+                <span className="text-fg">{formatBytes(loaded)}</span> / {formatBytes(total)}
+                {frac != null && !preparing ? ` · ${Math.floor(frac * 100)}%` : ''}
+              </>
+            ) : fromCache ? (
+              'Reading from cache'
+            ) : (
+              'Connecting'
+            )}
           </span>
-          <span className="max-w-full truncate">{text}</span>
+          {!fromCache && !preparing && (
+            <span>
+              {speed > 0 ? `${formatBytes(speed)}/s` : ''}
+              {eta ? ` · ${eta}` : ''}
+            </span>
+          )}
         </div>
       </div>
     );
@@ -123,70 +182,73 @@ export function ModelGate(p: ModelGateProps) {
     <div className="card p-4 sm:p-5">
       {p.picker}
       {gpuMissing ? (
-        <div className="flex gap-3 rounded-xl border border-line bg-surface-2 p-3 text-sm" role="alert">
-          <IconWarn className="mt-0.5 shrink-0 text-warn" />
+        <div className="flex gap-3 rounded-lg border border-warn/30 bg-warn-soft p-3 text-sm" role="alert">
+          <IconWarn width={18} className="mt-0.5 shrink-0 text-warn" />
           <div>
             <p className="font-semibold">This tool needs WebGPU, which this browser doesn't offer.</p>
             <p className="mt-1 text-muted">
-              Try a recent desktop Chrome or Edge (version 113 or newer), or Safari 26. The other tools on this site
-              work without WebGPU.
+              Try a recent desktop Chrome or Edge (version 113 or newer), or Safari 26. Every other tool on this site works without WebGPU.
             </p>
           </div>
         </div>
       ) : (
-        <>
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="min-w-0 text-sm">
-              <p className="font-semibold">
-                {p.cached ? `The ${noun} is already on this device` : `This tool runs a ${fmtMB(totalMB)} AI ${noun} on your device`}
-              </p>
-              <p className="mt-0.5 text-muted">
-                {p.cached
-                  ? 'It loads from your browser cache: nothing is downloaded again.'
-                  : 'It downloads once and is cached in your browser. Your files never leave your device.'}
-              </p>
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4 lg:gap-x-8">
+            <Fact k="Download">{p.cached ? '0 MB' : fmtMB(totalMB)}</Fact>
+            <Fact k="Runs on">{where}</Fact>
+            <Fact k="Licence">{licences}</Fact>
+            <div className="min-w-0">
+              <dt className="label mb-0.5">Status</dt>
+              <dd className="text-sm">
+                {p.cached ? (
+                  <span className="inline-flex items-center gap-1 font-medium text-ok">
+                    <IconCheck width={14} /> Cached
+                  </span>
+                ) : p.cached === false ? (
+                  <span className="text-muted">Not downloaded</span>
+                ) : (
+                  <span className="text-faint">Checking…</span>
+                )}
+              </dd>
             </div>
-            <button type="button" className="btn-primary shrink-0" onClick={p.onLoad} disabled={!caps}>
-              <IconDownload />
-              {p.cached ? 'Load model' : `Download ${noun} (${fmtMB(totalMB)})`}
-            </button>
-          </div>
-          {mobileHeavy && !p.cached && (
-            <p className="mt-3 flex gap-2 rounded-xl bg-surface-2 p-3 text-xs text-muted">
-              <IconWarn width={16} height={16} className="shrink-0 text-warn" />
-              <span>
-                You seem to be on a phone or tablet. {fmtMB(totalMB)} is a big download and may use a lot of memory; Wi-Fi
-                and a desktop browser are recommended.
-              </span>
-            </p>
-          )}
-          {caps && !caps.webgpu && p.gpu === 'optional' && (
-            <p className="mt-3 text-xs text-faint">
-              No WebGPU here, so this runs on the CPU with WebAssembly. It works, just slower.
-            </p>
-          )}
-        </>
+          </dl>
+          <button type="button" className="btn-primary h-11 shrink-0 px-5" onClick={p.onLoad} disabled={!caps}>
+            {p.cached ? <IconCheck /> : <IconDownload />}
+            {p.cached ? `Load ${noun}` : `Download ${noun} · ${fmtMB(totalMB)}`}
+          </button>
+        </div>
       )}
-      {p.error && (
-        <p className="mt-3 rounded-xl border border-line bg-surface-2 p-3 text-sm text-danger" role="alert">
-          {p.error}
+      {!gpuMissing && (
+        <p className="mt-4 border-t border-line pt-3 text-xs text-muted">
+          {p.cached
+            ? 'Already on this device, so it loads from your browser cache without downloading again.'
+            : 'Downloaded once from Hugging Face, then cached in your browser. Your own files are never sent anywhere.'}{' '}
+          <a className="text-fg underline decoration-line-strong underline-offset-2 hover:decoration-fg" href={`${BASE}models/`}>
+            Manage models
+          </a>
         </p>
       )}
-      <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-faint">
-        {p.models.map((m) => (
-          <li key={m.id}>
-            <a className="underline decoration-dotted underline-offset-2 hover:text-fg" href={m.licenseUrl} target="_blank" rel="noopener noreferrer">
-              {m.name}
-            </a>{' '}
-            · {m.license} · {fmtMB(sizeOf(m))}
-          </li>
-        ))}
-        <li>
-          <a className="underline decoration-dotted underline-offset-2 hover:text-fg" href={`${BASE}models/`}>
-            Manage downloaded models
-          </a>
-        </li>
-      </ul>
+      {mobileHeavy && !p.cached && !gpuMissing && (
+        <p className="mt-3 flex gap-2 rounded-lg border border-warn/30 bg-warn-soft p-3 text-xs text-muted">
+          <IconWarn width={16} className="shrink-0 text-warn" />
+          <span>
+            You're on a phone or tablet. {fmtMB(totalMB)} is a large download and needs a lot of memory, so Wi-Fi and a desktop browser
+            work best.
+          </span>
+        </p>
+      )}
+      {caps && !caps.webgpu && p.gpu === 'optional' && (
+        <p className="mt-3 text-xs text-faint">No WebGPU in this browser, so this runs on the CPU with WebAssembly. Same results, just slower.</p>
+      )}
+      {p.error && (
+        <div className="mt-3 flex gap-2 rounded-lg border border-danger/30 bg-danger-soft p-3 text-sm" role="alert">
+          <IconWarn width={16} className="mt-0.5 shrink-0 text-danger" />
+          <div>
+            <p className="font-medium text-fg">The {noun} couldn't load.</p>
+            <p className="mt-0.5 text-muted">{p.error} Check your connection and try again.</p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

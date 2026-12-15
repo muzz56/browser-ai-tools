@@ -27,6 +27,7 @@ const meta: ToolMeta = {
   slug: 'transcribe',
   name: 'Transcribe & subtitles',
   title: 'Transcribe audio and video to text and subtitles, privately',
+  blurb: 'Transcripts plus SRT and VTT subtitles with word timing.',
   description: 'Turn recordings, podcasts and videos into a transcript plus SRT, VTT and TXT subtitles with Whisper running in your browser. Nothing is uploaded.',
   intro:
     'OpenAI\'s Whisper speech-recognition model runs inside this tab. Your file is decoded to 16 kHz audio by the browser, split into short windows at quiet moments, and each window is transcribed with timestamps down to individual words. Those timings become subtitle cues you can download or preview on the video.',

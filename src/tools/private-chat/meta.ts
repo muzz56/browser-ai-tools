@@ -59,6 +59,7 @@ const meta: ToolMeta = {
   slug: 'private-chat',
   name: 'Private AI chat',
   title: 'Private AI chat that runs on your device',
+  blurb: 'An assistant that runs on your GPU. Nothing is logged.',
   description: 'Chat with an open-source language model running entirely in your browser on WebGPU. Your messages never leave this device: no account, no logs.',
   intro:
     'WebLLM compiles open models such as Qwen3 and Phi-4 mini to WebGPU shaders, so the whole conversation runs on your own graphics card. There is no server to send your messages to, no account and no chat history kept anywhere but this tab.',

@@ -174,11 +174,11 @@ function Chat({ model, onModel }: { model: ChatModel; onModel: (id: string) => v
 
   return (
     <div className="space-y-4">
-      <div className="flex items-start gap-3 rounded-2xl border border-ok/30 bg-surface p-4 text-sm" role="note">
-        <IconShield className="mt-0.5 shrink-0 text-ok" />
+      <div className="flex items-start gap-3 rounded-lg border border-line bg-surface px-4 py-3 text-sm" role="note">
+        <IconShield width={18} className="mt-px shrink-0 text-ok" />
         <p>
           <strong className="font-semibold text-fg">Your messages never leave this device.</strong>{' '}
-          <span className="text-muted">The model runs on your GPU inside this tab. No server, no account, no logs. Close the tab and the conversation is gone.</span>
+          <span className="text-muted">The model runs on your GPU inside this tab. Nothing is sent or stored, and closing the tab clears the conversation.</span>
         </p>
       </div>
 
@@ -200,19 +200,19 @@ function Chat({ model, onModel }: { model: ChatModel; onModel: (id: string) => v
       {ready && (
         <div className="card flex h-[min(72vh,720px)] min-h-[460px] flex-col overflow-hidden">
           <div className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2 text-sm">
-            <span className="chip border-transparent bg-surface-2 text-ok">
-              <span className="size-1.5 rounded-full bg-ok" aria-hidden /> {model.name} on WebGPU
+            <span className="inline-flex items-center gap-2 px-1 font-mono text-xs text-muted">
+              <span className="size-1.5 rounded-full bg-ok" aria-hidden /> {model.name} · WebGPU
             </span>
             <details className="relative">
               <summary className="btn-quiet min-h-8 cursor-pointer list-none py-1">Settings</summary>
-              <div className="absolute left-0 z-20 mt-2 w-[min(90vw,380px)] space-y-3 rounded-2xl border border-line bg-surface p-4 shadow-2xl">
+              <div className="absolute left-0 z-20 mt-2 w-[min(90vw,380px)] space-y-3 rounded-xl border border-line bg-surface p-4 shadow-[var(--shadow)]">
                 <label className="block">
                   <span className="label">System prompt</span>
                   <textarea className="field min-h-24" value={system} onChange={(e) => setSystem(e.target.value)} />
                 </label>
                 <label className="block">
                   <span className="label">Creativity (temperature {temperature.toFixed(1)})</span>
-                  <input type="range" min={0} max={1.5} step={0.1} value={temperature} onChange={(e) => setTemperature(Number(e.target.value))} className="w-full accent-[var(--accent)]" />
+                  <input type="range" min={0} max={1.5} step={0.1} value={temperature} onChange={(e) => setTemperature(Number(e.target.value))} className="w-full accent-[var(--accent-fill)]" />
                 </label>
                 <label className="block">
                   <span className="label">Model (switching clears the chat)</span>
@@ -246,11 +246,11 @@ function Chat({ model, onModel }: { model: ChatModel; onModel: (id: string) => v
           >
             {messages.length === 0 && (
               <div className="mx-auto max-w-xl py-6 text-center">
-                <p className="font-display text-2xl">What's on your mind?</p>
-                <p className="mt-1 text-sm text-muted">Everything stays between you and your GPU.</p>
+                <p className="font-display text-2xl tracking-[-0.02em]">Ask anything.</p>
+                <p className="mt-1 text-sm text-muted">Replies are written on your GPU, a few words at a time.</p>
                 <div className="mt-5 grid gap-2 sm:grid-cols-2">
                   {STARTERS.map((s) => (
-                    <button key={s} type="button" className="rounded-xl border border-line p-3 text-left text-sm text-muted transition hover:border-line-strong hover:text-fg" onClick={() => void send(s)}>
+                    <button key={s} type="button" className="rounded-lg border border-line bg-surface p-3 text-left text-sm text-muted transition hover:border-line-strong hover:text-fg" onClick={() => void send(s)}>
                       {s}
                     </button>
                   ))}
@@ -259,21 +259,20 @@ function Chat({ model, onModel }: { model: ChatModel; onModel: (id: string) => v
             )}
             {messages.map((m, i) => (
               <div key={i} className={m.role === 'user' ? 'flex justify-end' : 'flex justify-start'}>
-                <div className={`max-w-[88%] rounded-2xl px-4 py-2.5 text-[15px] leading-relaxed ${m.role === 'user' ? 'rounded-br-md bg-surface-2 text-fg' : 'rounded-bl-md border border-line bg-bg'}`}>
+                <div className={`rise text-[15px] leading-relaxed ${m.role === 'user' ? 'max-w-[85%] rounded-lg bg-surface-2 px-3.5 py-2 text-fg' : 'w-full max-w-[44rem] border-l-2 border-line pl-4'}`}>
+                  {m.role === 'assistant' && <p className="eyebrow mb-1">{model.name}</p>}
                   {m.role === 'assistant' ? (
                     m.content ? (
                       <Markdown text={m.content} />
                     ) : (
-                      <span className="inline-flex gap-1 py-1" aria-label="Thinking">
-                        <span className="size-1.5 animate-bounce rounded-full bg-accent [animation-delay:-0.2s]" />
-                        <span className="size-1.5 animate-bounce rounded-full bg-accent [animation-delay:-0.1s]" />
-                        <span className="size-1.5 animate-bounce rounded-full bg-accent" />
+                      <span className="inline-flex items-center gap-2 py-0.5 text-sm text-faint" role="status">
+                        <span className="inline-block h-4 w-1.5 animate-pulse bg-accent-fill" aria-hidden /> Reading your message…
                       </span>
                     )
                   ) : (
                     <p className="whitespace-pre-wrap">{m.content}</p>
                   )}
-                  {m.stats && <p className="mt-1.5 text-xs text-faint">{m.stats}</p>}
+                  {m.stats && <p className="mt-1.5 font-mono text-xs text-faint tabular-nums">{m.stats}</p>}
                 </div>
               </div>
             ))}

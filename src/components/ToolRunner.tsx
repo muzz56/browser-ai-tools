@@ -22,10 +22,21 @@ class Boundary extends Component<{ children: ReactNode }, { error: Error | null 
 }
 
 function Skeleton() {
+  // Shaped like what's coming: the model card, then the drop zone.
   return (
-    <div className="card space-y-3 p-5" aria-busy="true" aria-label="Loading tool">
-      <div className="shimmer h-5 w-1/3 rounded-md bg-surface-2" />
-      <div className="shimmer h-40 rounded-xl bg-surface-2" />
+    <div className="space-y-4" aria-busy="true" aria-label="Loading tool">
+      <div className="card flex flex-col gap-4 p-4 sm:p-5 lg:flex-row lg:items-end lg:justify-between">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="space-y-1.5">
+              <div className="h-2.5 w-14 rounded-sm bg-surface-2" />
+              <div className="shimmer h-4 w-20 rounded-sm bg-surface-2" />
+            </div>
+          ))}
+        </div>
+        <div className="shimmer h-11 w-52 rounded-lg bg-surface-2" />
+      </div>
+      <div className="shimmer min-h-64 rounded-xl border border-line bg-surface sm:min-h-80" />
     </div>
   );
 }

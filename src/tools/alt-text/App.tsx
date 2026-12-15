@@ -127,7 +127,7 @@ export default function App() {
               <textarea id="alt-out" className="field min-h-36 resize-y leading-relaxed" value={value} onChange={(e) => setEdited((p) => ({ ...p, [level]: e.target.value }))} placeholder={pending && w.status !== 'loading' ? 'Download the model above to describe this image.' : 'Writing a description…'} />
               {w.busy && (
                 <div className="mt-2 flex items-center gap-2 text-sm text-muted" aria-live="polite">
-                  <span className="size-2 animate-pulse rounded-full bg-accent" /> Looking at your image… {fmtSeconds(elapsed)}
+                  <span className="inline-block h-4 w-1.5 animate-pulse bg-accent-fill" aria-hidden /> <span className="font-mono text-xs tabular-nums">Looking at your image · {fmtSeconds(elapsed)}</span>
                   <button type="button" className="btn-quiet ml-auto min-h-8 py-1" onClick={w.cancelRun}>
                     <IconStop width={16} height={16} /> Stop
                   </button>

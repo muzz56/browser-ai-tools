@@ -193,12 +193,12 @@ function Transcriber({ modelKey, onModel }: { modelKey: ModelKey; onModel: (k: M
         <label className="block">
           <span className="label">Output</span>
           <select className="field" value={task} onChange={(e) => setTask(e.target.value as 'transcribe' | 'translate')} disabled={!!running}>
-            <option value="transcribe">Transcript in the same language</option>
+            <option value="transcribe">Original language</option>
             <option value="translate">Translate to English</option>
           </select>
         </label>
         <label className="flex items-center gap-3 rounded-xl border border-line px-3 py-2 text-sm sm:mt-5">
-          <input type="checkbox" className="size-4 accent-[var(--accent)]" checked={words} onChange={(e) => setWords(e.target.checked)} disabled={!!running} />
+          <input type="checkbox" className="size-4 accent-[var(--accent-fill)]" checked={words} onChange={(e) => setWords(e.target.checked)} disabled={!!running} />
           <span>
             <span className="font-medium">Word timestamps</span>
             <span className="block text-xs text-muted">Tighter subtitle timing</span>
@@ -255,9 +255,9 @@ function Transcriber({ modelKey, onModel }: { modelKey: ModelKey; onModel: (k: M
                   </>
                 )}
                 {finished != null && (
-                  <p className="text-xs text-faint">
-                    {cues.length} subtitle lines · transcribed on your {w.device === 'webgpu' ? 'GPU' : 'CPU'} in {fmtSeconds(finished / 1000)}
-                    {duration ? ` (${(duration / (finished / 1000)).toFixed(1)}× real time)` : ''} · nothing uploaded
+                  <p className="font-mono text-xs text-faint tabular-nums">
+                    {cues.length} lines · {w.device === 'webgpu' ? 'GPU' : 'CPU'} · {fmtSeconds(finished / 1000)}
+                    {duration ? ` · ${(duration / (finished / 1000)).toFixed(1)}× real time` : ''} · <span className="text-ok">nothing uploaded</span>
                   </p>
                 )}
               </div>
