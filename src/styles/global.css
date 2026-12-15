@@ -1,0 +1,191 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/fraunces';
+@import '@fontsource-variable/inter';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* Semantic colour tokens. Dark is the default; light flips the same names. */
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #100d0b;
+  --bg-glow: #2a140a;
+  --surface: #1a1613;
+  --surface-2: #231e1a;
+  --line: #342c26;
+  --line-strong: #4a3f37;
+  --fg: #f5ede4;
+  --muted: #b0a396;
+  --faint: #857a70;
+  --accent: #ff8a4c;
+  --accent-2: #ffc46b;
+  --accent-ink: #1a0d05;
+  --ok: #7fd6a4;
+  --warn: #ffcf70;
+  --danger: #ff8f8f;
+  --checker-a: #2a2420;
+  --checker-b: #201b18;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #fbf7f2;
+  --bg-glow: #ffe3cf;
+  --surface: #ffffff;
+  --surface-2: #f4ede5;
+  --line: #e6dbcf;
+  --line-strong: #cdbcab;
+  --fg: #1e1813;
+  --muted: #5f544a;
+  --faint: #8a7d71;
+  --accent: #c2410c;
+  --accent-2: #b45309;
+  --accent-ink: #ffffff;
+  --ok: #157347;
+  --warn: #8a5a00;
+  --danger: #b42318;
+  --checker-a: #ece4da;
+  --checker-b: #f8f3ed;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
+  --color-accent-ink: var(--accent-ink);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+  --font-display: 'Fraunces Variable', ui-serif, Georgia, serif;
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, monospace;
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--fg);
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply font-sans antialiased;
+    min-height: 100dvh;
+    background:
+      radial-gradient(1200px 520px at 50% -180px, var(--bg-glow), transparent 70%),
+      var(--bg);
+    background-repeat: no-repeat;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--accent) 35%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    letter-spacing: -0.015em;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@utility btn {
+  @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition
+    disabled:cursor-not-allowed disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn text-accent-ink shadow-sm;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  &:not(:disabled):hover {
+    filter: brightness(1.06);
+  }
+}
+@utility btn-ghost {
+  @apply btn border border-line bg-surface text-fg hover:border-line-strong hover:bg-surface-2;
+}
+@utility btn-quiet {
+  @apply btn px-3 text-muted hover:bg-surface-2 hover:text-fg;
+}
+@utility card {
+  @apply rounded-2xl border border-line bg-surface;
+}
+@utility chip {
+  @apply inline-flex items-center gap-1.5 rounded-full border border-line px-2.5 py-0.5 text-xs font-medium text-muted;
+}
+@utility field {
+  @apply w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm text-fg placeholder:text-faint focus:border-accent focus:outline-none;
+}
+@utility label {
+  @apply mb-1.5 block text-xs font-semibold tracking-wider text-faint uppercase;
+}
+@utility checker {
+  background-color: var(--checker-b);
+  background-image:
+    linear-gradient(45deg, var(--checker-a) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--checker-a) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--checker-a) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--checker-a) 75%);
+  background-size: 20px 20px;
+  background-position:
+    0 0,
+    0 10px,
+    10px -10px,
+    -10px 0;
+}
+
+.ember {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@keyframes flicker {
+  0%,
+  100% {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+.flicker {
+  animation: flicker 3.2s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: -200% 0;
+  }
+  to {
+    background-position: 200% 0;
+  }
+}
+.shimmer {
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--fg) 10%, transparent), transparent);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+}

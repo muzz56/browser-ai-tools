@@ -1,0 +1,98 @@
+---
+import Base from '../layouts/Base.astro';
+import { tools, allModels, formatMB } from '../tools/registry';
+import { SITE, url } from '../lib/site';
+
+const models = allModels();
+const libraries = [
+  { name: 'Transformers.js', by: 'Hugging Face', license: 'Apache-2.0', href: 'https://github.com/huggingface/transformers.js' },
+  { name: 'ONNX Runtime Web', by: 'Microsoft', license: 'MIT', href: 'https://github.com/microsoft/onnxruntime' },
+  { name: 'WebLLM', by: 'MLC AI', license: 'Apache-2.0', href: 'https://github.com/mlc-ai/web-llm' },
+  { name: 'tesseract.js', by: 'Naptha & contributors', license: 'Apache-2.0', href: 'https://github.com/naptha/tesseract.js' },
+  { name: 'PDF.js', by: 'Mozilla', license: 'Apache-2.0', href: 'https://github.com/mozilla/pdf.js' },
+  { name: 'Astro, React, Tailwind CSS', by: 'their contributors', license: 'MIT', href: 'https://astro.build' },
+  { name: 'Fraunces & Inter typefaces', by: 'Undercase Type, Rasmus Andersson', license: 'SIL OFL 1.1', href: 'https://fontsource.org' },
+];
+const gpuTools = tools.filter((t) => t.gpu === 'required').map((t) => t.name);
+---
+
+<Base title="How it works & credits" description="How Hearthbench runs AI models in your browser with WebGPU and WebAssembly, why your files never leave your device, and credits for every model and library.">
+  <article class="mx-auto max-w-3xl px-4 pt-10 sm:px-6 sm:pt-14">
+    <h1 class="text-4xl font-semibold sm:text-5xl">How it works</h1>
+    <div class="prose-hb mt-6 text-[17px]">
+      <p>
+        Most online AI tools work by uploading your file to a server, running a model there, and sending the result back. That means a copy
+        of your photo, recording or document sits on someone else's computer, at least for a while.
+      </p>
+      <p>
+        {SITE.name} does it the other way round. When you use a tool, your browser downloads an open-source model (once, with your permission)
+        and runs it locally: on your graphics card with <strong>WebGPU</strong>, or on your processor with multi-threaded
+        <strong>WebAssembly</strong>. Your files are opened by the browser and handed to that model inside a background worker. They are never
+        sent anywhere.
+      </p>
+    </div>
+
+    <h2 class="mt-12 text-2xl font-semibold">Check it yourself</h2>
+    <ol class="mt-4 space-y-3 text-muted">
+      <li><strong class="text-fg">1.</strong> Open your browser's developer tools and switch to the Network tab.</li>
+      <li><strong class="text-fg">2.</strong> Load a tool's model. You'll see downloads from <code>huggingface.co</code> (the model) and nothing else of note.</li>
+      <li><strong class="text-fg">3.</strong> Process a file. No new requests appear: there is nowhere for your data to go. You can even turn on airplane mode first.</li>
+    </ol>
+
+    <h2 class="mt-12 text-2xl font-semibold">Under the hood</h2>
+    <ul class="mt-4 space-y-3 text-muted">
+      <li><strong class="text-fg">A tool registry.</strong> Each tool is a folder with its metadata (name, category, model, size, licence, GPU needs), a React component and a worker. The home page, search, these pages and the sitemap are generated from it.</li>
+      <li><strong class="text-fg">Models run in Web Workers</strong> so the page stays responsive. Transformers.js and ONNX Runtime Web pick WebGPU when your browser has it and fall back to WebAssembly otherwise.</li>
+      <li><strong class="text-fg">Consent before download.</strong> Every tool shows the model's size and licence, and nothing is fetched until you press the button. Downloads show progress and can be cancelled.</li>
+      <li><strong class="text-fg">Cached on your device.</strong> Models are stored in the browser's Cache Storage, so they load instantly next time. You can see and delete them on the <a href={url('models/')}>models page</a>.</li>
+      <li><strong class="text-fg">Cross-origin isolation.</strong> Multi-threaded WebAssembly needs it, so a tiny service worker adds the required headers on hosts that can't. It doesn't cache or send anything.</li>
+    </ul>
+    <p class="mt-4 text-muted">
+      Tools that need WebGPU: <strong class="text-fg">{gpuTools.join(', ')}</strong>. Everything else works on any modern browser and gets faster with WebGPU.
+    </p>
+
+    <h2 class="mt-12 text-2xl font-semibold" id="credits">Models &amp; licences</h2>
+    <p class="mt-2 text-muted">Only models with licences that allow commercial use are included.</p>
+    <div class="mt-4 overflow-x-auto rounded-2xl border border-line">
+      <table class="w-full min-w-[560px] text-left text-sm">
+        <thead class="bg-surface-2 text-xs tracking-wider text-faint uppercase">
+          <tr><th class="px-4 py-2 font-semibold">Model</th><th class="px-4 py-2 font-semibold">Used by</th><th class="px-4 py-2 font-semibold">Licence</th><th class="px-4 py-2 text-right font-semibold">Size</th></tr>
+        </thead>
+        <tbody class="divide-y divide-line bg-surface">
+          {
+            models.map((m) => (
+              <tr>
+                <td class="px-4 py-2.5">
+                  <a href={m.licenseUrl} rel="noopener" class="font-medium underline decoration-dotted underline-offset-2 hover:text-accent">{m.name}</a>
+                  <span class="block text-xs text-faint">{m.author}</span>
+                </td>
+                <td class="px-4 py-2.5 text-muted">{m.tools.join(', ')}</td>
+                <td class="px-4 py-2.5 text-muted">{m.license}</td>
+                <td class="px-4 py-2.5 text-right text-muted tabular-nums">{formatMB(m.sizeMB)}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="mt-12 text-2xl font-semibold">Open-source libraries</h2>
+    <ul class="mt-4 grid gap-2 sm:grid-cols-2">
+      {
+        libraries.map((l) => (
+          <li class="rounded-xl border border-line bg-surface px-4 py-3 text-sm">
+            <a href={l.href} rel="noopener" class="font-semibold hover:text-accent">{l.name}</a>
+            <span class="block text-muted">{l.by} · {l.license}</span>
+          </li>
+        ))
+      }
+    </ul>
+
+    <h2 class="mt-12 text-2xl font-semibold">Who made this</h2>
+    <p class="mt-3 text-muted">
+      Built by <a class="text-accent underline underline-offset-2" href={SITE.authorUrl} rel="noopener">{SITE.author}</a>, a frontend engineer, with AI-assisted engineering
+      (Claude Code). The source is on <a class="text-accent underline underline-offset-2" href={SITE.repo} rel="noopener">GitHub</a>. Hearthbench is free, has no ads
+      and collects no analytics.
+    </p>
+  </article>
+</Base>

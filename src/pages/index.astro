@@ -1,0 +1,170 @@
+---
+import Base from '../layouts/Base.astro';
+import ToolIcon from '../components/ToolIcon.astro';
+import { tools, categories, formatMB } from '../tools/registry';
+import { CATEGORY_LABELS } from '../tools/types';
+import { SITE, url } from '../lib/site';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE.name,
+    url: new URL(url(''), Astro.site).href,
+    description: SITE.description,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    itemListElement: tools.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.name, url: new URL(url(`${t.slug}/`), Astro.site).href })),
+  },
+];
+const promises = [
+  { k: '0 bytes', v: 'of your files uploaded' },
+  { k: 'No sign-up', v: 'no account, no API key' },
+  { k: 'Cached once', v: 'models stay on your device' },
+];
+---
+
+<Base title={SITE.name} description={SITE.description} jsonLd={jsonLd}>
+  <section class="mx-auto grid max-w-6xl items-center gap-12 px-4 pt-14 pb-10 sm:px-6 sm:pt-24 sm:pb-14 lg:grid-cols-[1.35fr_1fr]">
+    <div>
+    <p class="chip mb-6 border-accent/40 text-accent">
+      <span class="size-1.5 rounded-full bg-accent" aria-hidden="true"></span>
+      {tools.length} on-device AI tools · WebGPU + WebAssembly
+    </p>
+    <h1 class="max-w-4xl text-[2.6rem] leading-[1.04] font-semibold sm:text-7xl">
+      AI tools that <span class="ember italic">never upload</span> your files.
+    </h1>
+    <p class="mt-6 max-w-2xl text-lg text-muted sm:text-xl">
+      Remove backgrounds, transcribe recordings, read text from screenshots, chat with a private assistant and more. Each model
+      downloads once, then runs on your own device, right in this browser tab.
+    </p>
+    <dl class="mt-10 grid max-w-3xl grid-cols-3 gap-2 sm:gap-3">
+      {
+        promises.map((p) => (
+          <div class="rounded-2xl border border-line bg-surface/60 px-3 py-3 sm:px-4">
+            <dt class="font-display text-base font-semibold sm:text-xl">{p.k}</dt>
+            <dd class="text-xs text-muted sm:text-sm">{p.v}</dd>
+          </div>
+        ))
+      }
+    </dl>
+    </div>
+
+    <figure class="relative hidden lg:block" aria-label="Illustration: a network log showing only model downloads and no uploads">
+      <div class="flicker absolute -inset-8 -z-10 rounded-[40px] opacity-60 blur-3xl" style="background: radial-gradient(closest-side, color-mix(in oklab, var(--accent) 35%, transparent), transparent)"></div>
+      <div class="card overflow-hidden font-mono text-[12.5px] shadow-2xl">
+        <div class="flex items-center gap-1.5 border-b border-line px-4 py-2.5">
+          <span class="size-2.5 rounded-full bg-line-strong"></span><span class="size-2.5 rounded-full bg-line-strong"></span><span class="size-2.5 rounded-full bg-line-strong"></span>
+          <span class="ml-3 font-sans text-xs text-faint">Network · remove-background</span>
+        </div>
+        <ul class="divide-y divide-line/60">
+          <li class="flex justify-between gap-4 px-4 py-2"><span><span class="text-ok">GET</span> huggingface.co/…/model_quantized.onnx</span><span class="text-faint">44 MB</span></li>
+          <li class="flex justify-between gap-4 px-4 py-2"><span><span class="text-ok">GET</span> huggingface.co/…/preprocessor_config.json</span><span class="text-faint">1 KB</span></li>
+          <li class="flex justify-between gap-4 px-4 py-2 text-faint"><span>· model cached on this device</span><span>✓</span></li>
+          <li class="flex justify-between gap-4 px-4 py-2 text-faint"><span>· portrait.jpg processed on GPU</span><span>0.6 s</span></li>
+        </ul>
+        <div class="flex items-center justify-between border-t border-line bg-surface-2 px-4 py-3 font-sans">
+          <span class="text-sm text-muted">Your files sent anywhere</span>
+          <span class="font-display text-2xl font-semibold text-ok">0 bytes</span>
+        </div>
+      </div>
+    </figure>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-4 sm:px-6" aria-labelledby="tools-heading">
+    <div class="mb-5 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+      <h2 id="tools-heading" class="text-2xl font-semibold sm:text-3xl">All tools</h2>
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div role="group" aria-label="Filter by category" class="flex flex-wrap gap-1.5" id="cat-filter">
+          <button type="button" data-cat="all" aria-pressed="true" class="cat-btn chip cursor-pointer py-1 aria-pressed:border-accent aria-pressed:text-fg">All</button>
+          {categories.map((c) => <button type="button" data-cat={c.id} aria-pressed="false" class="cat-btn chip cursor-pointer py-1 aria-pressed:border-accent aria-pressed:text-fg">{c.label}</button>)}
+        </div>
+        <label class="relative block sm:w-60">
+          <span class="sr-only">Search tools</span>
+          <svg class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-faint" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m20 20-4-4"></path></svg>
+          <input id="tool-search" type="search" placeholder="Search tools" class="field pl-9" autocomplete="off" />
+        </label>
+      </div>
+    </div>
+
+    <ul id="tool-grid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        tools.map((t) => {
+          const size = Math.min(...t.models.map((m) => m.sizeMB));
+          const haystack = [t.name, t.title, t.description, CATEGORY_LABELS[t.category], ...t.keywords, ...t.models.map((m) => m.name)].join(' ').toLowerCase();
+          return (
+            <li data-cat={t.category} data-search={haystack}>
+              <a href={url(`${t.slug}/`)} class="group card flex h-full flex-col p-5 transition hover:-translate-y-0.5 hover:border-line-strong hover:shadow-[0_10px_40px_-20px_var(--accent)]">
+                <div class="mb-4 flex items-center justify-between">
+                  <span class="grid size-11 place-items-center rounded-xl border border-line bg-surface-2 text-accent transition group-hover:scale-105">
+                    <ToolIcon name={t.icon} size={22} />
+                  </span>
+                  <span class="text-xs text-faint">{CATEGORY_LABELS[t.category]}</span>
+                </div>
+                <h3 class="text-xl font-semibold">{t.name}</h3>
+                <p class="mt-1.5 flex-1 text-sm text-muted">{t.description}</p>
+                <div class="mt-4 flex flex-wrap gap-1.5">
+                  <span class="chip">{t.models.length > 1 ? `from ${formatMB(size)}` : formatMB(size)}</span>
+                  {t.gpu === 'required' ? <span class="chip border-warn/40 text-warn">Needs WebGPU</span> : <span class="chip">Works without GPU</span>}
+                </div>
+              </a>
+            </li>
+          );
+        })
+      }
+    </ul>
+    <p id="no-results" class="hidden py-10 text-center text-muted">No tools match that search yet.</p>
+  </section>
+
+  <section class="mx-auto mt-24 max-w-6xl px-4 sm:px-6" aria-labelledby="why">
+    <div class="grid gap-8 rounded-3xl border border-line bg-surface p-6 sm:p-10 lg:grid-cols-[1fr_1.2fr]">
+      <div>
+        <h2 id="why" class="text-3xl font-semibold">Your files stay in the room.</h2>
+        <p class="mt-3 text-muted">
+          Most "free" AI tools send your photos, recordings and documents to someone else's server. Hearthbench flips that: the
+          model comes to your device instead.
+        </p>
+        <a href={url('about/')} class="btn-ghost mt-6">How it works</a>
+      </div>
+      <ol class="grid gap-4 sm:grid-cols-3 lg:grid-cols-1">
+        <li class="flex gap-3"><span class="font-display text-2xl text-accent">1</span><p class="text-muted"><strong class="text-fg">You choose to download a model.</strong> Every tool shows its size and licence first, and nothing is fetched until you press the button.</p></li>
+        <li class="flex gap-3"><span class="font-display text-2xl text-accent">2</span><p class="text-muted"><strong class="text-fg">It runs in a background worker</strong> on your GPU with WebGPU, or on your CPU with WebAssembly.</p></li>
+        <li class="flex gap-3"><span class="font-display text-2xl text-accent">3</span><p class="text-muted"><strong class="text-fg">Results never leave the tab.</strong> Open your network panel and watch: processing makes zero requests.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <script>
+    const search = document.getElementById('tool-search') as HTMLInputElement;
+    const items = [...document.querySelectorAll<HTMLLIElement>('#tool-grid > li')];
+    const buttons = [...document.querySelectorAll<HTMLButtonElement>('.cat-btn')];
+    const empty = document.getElementById('no-results')!;
+    let cat = 'all';
+    const apply = () => {
+      const q = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      let shown = 0;
+      for (const li of items) {
+        const ok = (cat === 'all' || li.dataset.cat === cat) && q.every((w) => li.dataset.search!.includes(w));
+        li.hidden = !ok;
+        if (ok) shown++;
+      }
+      empty.classList.toggle('hidden', shown > 0);
+    };
+    search.addEventListener('input', apply);
+    for (const b of buttons) {
+      b.addEventListener('click', () => {
+        cat = b.dataset.cat!;
+        buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        apply();
+      });
+    }
+    window.addEventListener('keydown', (e) => {
+      if (e.key === '/' && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
+        e.preventDefault();
+        search.focus();
+      }
+    });
+  </script>
+</Base>
