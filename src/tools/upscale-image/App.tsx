@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import meta, { MODELS } from './meta';
+import type { GpuNeed, ModelInfo } from '../types';
 import { useModelWorker } from '../../lib/useModelWorker';
 import { ModelGate, ProgressBar } from '../../components/kit/ModelGate';
 import { Compare } from '../../components/kit/Compare';
@@ -7,18 +8,46 @@ import { ModelPicker } from '../../components/kit/ModelPicker';
 import { Alert, baseName, downloadBlob, DropZone, fmtSeconds, useElapsed } from '../../components/kit/io';
 import { IconDownload, IconRefresh, IconStop } from '../../components/kit/icons';
 
-type ModelKey = keyof typeof MODELS;
-const MAX_SIDE = 2048;
-
-export default function App() {
-  const [modelKey, setModelKey] = useState<ModelKey>('light');
-  return <Upscaler key={modelKey} modelKey={modelKey} onModel={setModelKey} />;
+export interface UpscaleConfig {
+  models: { key: string; model: ModelInfo; blurb: string }[];
+  scale: number;
+  maxSide: number;
+  hint: string;
+  resultLabel: string;
+  suffix: string;
+  gpu: GpuNeed;
+  /** Offer saving at the original size (for clean-up rather than enlarging). */
+  keepSize?: boolean;
 }
 
-function Upscaler({ modelKey, onModel }: { modelKey: ModelKey; onModel: (k: ModelKey) => void }) {
-  const model = MODELS[modelKey];
+const UPSCALE: UpscaleConfig = {
+  models: [
+    { key: 'light', model: MODELS.light, blurb: 'Fast. Great for screenshots and illustrations.' },
+    { key: 'classical', model: MODELS.classical, blurb: 'Slower, recovers finer texture in photos.' },
+  ],
+  scale: 2,
+  maxSide: 2048,
+  hint: 'Best for small images: icons, thumbnails, old photos, screenshots.',
+  resultLabel: '2× model',
+  suffix: '2x',
+  gpu: meta.gpu,
+};
+
+export default function App() {
+  return <UpscaleTool config={UPSCALE} />;
+}
+
+export function UpscaleTool({ config }: { config: UpscaleConfig }) {
+  const [modelKey, setModelKey] = useState(config.models[0].key);
+  return <Upscaler key={modelKey} config={config} modelKey={modelKey} onModel={setModelKey} />;
+}
+
+function Upscaler({ config, modelKey, onModel }: { config: UpscaleConfig; modelKey: string; onModel: (k: string) => void }) {
+  const model = config.models.find((m) => m.key === modelKey)!.model;
+  const { scale: SCALE, maxSide: MAX_SIDE } = config;
+  const [keep, setKeep] = useState(!!config.keepSize);
   const create = useCallback(() => new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' }), []);
-  const options = useMemo(() => ({ model: model.id }), [model.id]);
+  const options = useMemo(() => ({ model: model.id, scale: SCALE }), [model.id, SCALE]);
   const w = useModelWorker({ create, repos: [model.id], options });
 
   const [file, setFile] = useState<File | null>(null);
@@ -90,13 +119,27 @@ function Upscaler({ modelKey, onModel }: { modelKey: ModelKey; onModel: (k: Mode
     }
   }, [queued, bitmap, w.status, upscale]);
 
+  const save = async (blob: Blob) => {
+    let out = blob;
+    if (keep && bitmap) {
+      // Clean-up mode: the model's output scaled back down keeps the repairs at the original size.
+      const big = await createImageBitmap(blob);
+      const c = new OffscreenCanvas(bitmap.width, bitmap.height);
+      const ctx = c.getContext('2d')!;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(big, 0, 0, bitmap.width, bitmap.height);
+      out = await c.convertToBlob({ type: 'image/png' });
+    }
+    downloadBlob(out, `${baseName(file?.name ?? 'image')}-${keep ? 'restored' : config.suffix}.png`);
+  };
+
   const slow = bitmap && w.device !== 'webgpu' && bitmap.width * bitmap.height > 600_000;
 
   return (
     <div className="space-y-4">
       <ModelGate
         models={[model]}
-        gpu={meta.gpu}
+        gpu={config.gpu}
         status={w.status}
         progress={w.progress}
         cached={w.cached}
@@ -105,19 +148,10 @@ function Upscaler({ modelKey, onModel }: { modelKey: ModelKey; onModel: (k: Mode
         error={w.error}
         onLoad={() => void w.load().catch(() => {})}
         onCancel={w.cancelLoad}
-        picker={
-          <ModelPicker
-            value={modelKey}
-            onChange={(k) => onModel(k as ModelKey)}
-            options={[
-              { key: 'light', model: MODELS.light, blurb: 'Fast. Great for screenshots and illustrations.' },
-              { key: 'classical', model: MODELS.classical, blurb: 'Slower, recovers finer texture in photos.' },
-            ]}
-          />
-        }
+        picker={config.models.length > 1 ? <ModelPicker value={modelKey} onChange={onModel} options={config.models} /> : undefined}
       />
 
-      {!bitmap && <DropZone accept="image/*" label="Choose an image" onFile={onFile} hint="Best for small images: icons, thumbnails, old photos, screenshots." />}
+      {!bitmap && <DropZone accept="image/*" label="Choose an image" onFile={onFile} hint={config.hint} />}
       {error && <Alert>{error}</Alert>}
       {note && <Alert tone="info">{note}</Alert>}
 
@@ -127,13 +161,19 @@ function Upscaler({ modelKey, onModel }: { modelKey: ModelKey; onModel: (k: Mode
             <p className="mr-auto min-w-0 truncate">
               <span className="font-semibold">{file?.name}</span>{' '}
               <span className="font-mono text-xs text-faint tabular-nums">
-                {bitmap.width}×{bitmap.height} → {bitmap.width * 2}×{bitmap.height * 2}
+                {bitmap.width}×{bitmap.height} → {keep ? `${bitmap.width}×${bitmap.height} cleaned` : `${bitmap.width * SCALE}×${bitmap.height * SCALE}`}
               </span>
             </p>
             <button type="button" className="btn-quiet" onClick={() => { setBitmap(null); setResult(null); setSrcUrl(null); setQueued(false); setNote(null); }} disabled={w.busy}>
               <IconRefresh /> New image
             </button>
-            <button type="button" className="btn-primary" disabled={!result} onClick={() => result && downloadBlob(result.blob, `${baseName(file?.name ?? 'image')}-2x.png`)}>
+            {config.keepSize !== undefined && (
+              <label className="flex min-h-11 items-center gap-2 text-sm sm:min-h-0">
+                <input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} className="size-4 accent-[var(--accent-fill)]" />
+                Keep original size
+              </label>
+            )}
+            <button type="button" className="btn-primary" disabled={!result} onClick={() => result && void save(result.blob)}>
               <IconDownload /> Download PNG
             </button>
           </div>
@@ -142,7 +182,7 @@ function Upscaler({ modelKey, onModel }: { modelKey: ModelKey; onModel: (k: Mode
             {result ? (
               <Compare
                 aspect={bitmap.width / bitmap.height}
-                labels={['Original', '2× model']}
+                labels={['Original', config.resultLabel]}
                 before={<img src={srcUrl} alt="" className="size-full object-contain" style={{ imageRendering: 'pixelated' }} draggable={false} />}
                 after={<img src={result.url} alt="Upscaled result" className="size-full object-contain" draggable={false} />}
               />

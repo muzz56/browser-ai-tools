@@ -39,6 +39,7 @@ const meta: ToolMeta = {
     { q: 'Why is the first caption slow?', a: 'The first run compiles the model for your hardware. Later captions on the same page take a second or two with WebGPU, or several seconds on the CPU.' },
   ],
   order: 4,
+  preview: 'caption',
 };
 
 export default meta;

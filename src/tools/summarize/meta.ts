@@ -26,7 +26,7 @@ const meta: ToolMeta = {
   description: 'Get key points, a short summary or a one-line TL;DR of any text or PDF from a small language model running in your browser. Nothing is uploaded.',
   intro:
     'A compact instruction-tuned language model (Qwen2.5, 0.5 billion parameters) runs in a background worker. PDFs are read with Mozilla\'s PDF.js on your device. Long documents are summarised in parts, and those notes are then merged into one summary, so even reports far longer than the model\'s attention span can be condensed.',
-  category: 'text',
+  category: 'docs',
   keywords: ['summary', 'tldr', 'key points', 'pdf summary', 'article summarizer', 'meeting notes', 'qwen', 'llm'],
   icon: 'summary',
   gpu: 'none',
@@ -45,6 +45,7 @@ const meta: ToolMeta = {
     { q: 'Which languages are supported?', a: 'Qwen2.5 handles English best and also works for many other languages, including Chinese, Spanish, French, German and Portuguese.' },
   ],
   order: 5,
+  preview: 'summary',
 };
 
 export default meta;

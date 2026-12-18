@@ -1,21 +1,63 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/schibsted-grotesk';
-@import '@fontsource-variable/inter';
-@import '@fontsource-variable/jetbrains-mono';
 
-/* Local fallbacks scaled to the web fonts' widths (regular and bold separately), so text doesn't
-   re-wrap and shift the page when the web fonts swap in. */
+/*
+ * Web fonts (latin + latin-ext only), self-hosted and preloaded. font-display: optional means a page
+ * never re-renders when a font arrives late: a slow first visit keeps the width-matched fallback
+ * below, and every later visit uses the cached font from the first paint.
+ */
 @font-face {
-  font-family: 'Schibsted Fallback';
-  src: local('Arial'), local('ArialMT'), local('Roboto');
-  font-weight: 100 549;
-  size-adjust: 105%;
+  font-family: 'Bricolage Grotesque Variable';
+  font-style: normal;
+  font-display: optional;
+  font-weight: 100 900;
+  src: url('../../node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
 }
 @font-face {
-  font-family: 'Schibsted Fallback';
+  font-family: 'Bricolage Grotesque Variable';
+  font-style: normal;
+  font-display: optional;
+  font-weight: 100 900;
+  src: url('../../node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-ext-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-display: optional;
+  font-weight: 100 900;
+  src: url('../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-display: optional;
+  font-weight: 100 900;
+  src: url('../../node_modules/@fontsource-variable/inter/files/inter-latin-ext-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: 'JetBrains Mono Variable';
+  font-style: normal;
+  font-display: optional;
+  font-weight: 100 900;
+  src: url('../../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+/* Local fallbacks scaled to the web fonts' widths (regular and bold separately). */
+@font-face {
+  font-family: 'Display Fallback';
+  src: local('Arial'), local('ArialMT'), local('Roboto');
+  font-weight: 100 549;
+  size-adjust: 105.6%;
+}
+@font-face {
+  font-family: 'Display Fallback';
   src: local('Arial Bold'), local('Arial-BoldMT'), local('Roboto Bold');
   font-weight: 550 900;
-  size-adjust: 100.3%;
+  size-adjust: 102%;
 }
 @font-face {
   font-family: 'Inter Fallback';
@@ -33,62 +75,95 @@
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 /*
- * Design tokens. One place for colour, type, radius and motion.
- * Direction: mostly monochrome, cool neutrals, one signal-blue accent. Hairlines over shadows.
- * --accent is the accent as text/indicator colour (tuned per theme for AA contrast);
- * --accent-fill is the solid fill behind white text (primary buttons, progress).
+ * Design tokens: a warm workshop. Charcoal and kraft-paper neutrals, one ember accent, and a soft
+ * colour per tool category for tiles and icon chips.
+ * --accent is the accent as text/indicator colour (AA on its background in each theme);
+ * --accent-fill is the solid fill behind --accent-ink (primary buttons, progress).
+ * --cat is set per tile/page from the category (see .cat-*), with --cat-ink for text on --cat-soft.
  */
 :root,
 [data-theme='light'] {
   color-scheme: light;
-  --bg: #f6f7f9;
+  --bg: #fbf6ef;
   --surface: #ffffff;
-  --surface-2: #eff1f4;
-  --line: #e1e4e9;
-  --line-strong: #c6ccd5;
-  --fg: #0b0d12;
-  --muted: #474e5b;
-  --faint: #687080;
-  --accent: #2f5bff;
-  --accent-fill: #2f5bff;
-  --accent-fill-hover: #1f47e6;
-  --accent-soft: #e8eeff;
-  --accent-ink: #ffffff;
-  --ok: #067647;
-  --ok-soft: #e7f6ee;
-  --warn: #a34a00;
-  --warn-soft: #fff4e5;
-  --danger: #c0261b;
-  --danger-soft: #fdeceb;
-  --checker-a: #e7e9ed;
-  --checker-b: #f8f9fa;
-  --shadow: 0 1px 2px rgb(11 13 18 / 0.04), 0 8px 24px -12px rgb(11 13 18 / 0.12);
+  --surface-2: #f5ede3;
+  --line: #ebdfd1;
+  --line-strong: #d6c4b1;
+  --fg: #1e1813;
+  --muted: #5b4f45;
+  --faint: #776a5f;
+  --accent: #b8420b;
+  --accent-fill: #ff7a3d;
+  --accent-fill-hover: #ff8c55;
+  --accent-depth: #c4521b;
+  --accent-soft: #ffeadc;
+  --accent-ink: #1f0d03;
+  --ok: #10703f;
+  --ok-soft: #e4f5ea;
+  --warn: #9a4a00;
+  --warn-soft: #fff1dc;
+  --danger: #b4231a;
+  --danger-soft: #fde9e6;
+  --checker-a: #ece3d8;
+  --checker-b: #faf6f1;
+  --btn-depth: #e2d4c4;
+  --shadow: 0 1px 2px rgb(60 40 20 / 0.05), 0 12px 28px -14px rgb(60 40 20 / 0.18);
+  --c-image: #a45600;
+  --c-image-soft: #fff0d9;
+  --c-video: #00727d;
+  --c-video-soft: #dcf5f7;
+  --c-audio: #b02a55;
+  --c-audio-soft: #ffe4ec;
+  --c-writing: #7a5d00;
+  --c-writing-soft: #fbf1c7;
+  --c-docs: #3651b8;
+  --c-docs-soft: #e5ebff;
+  --c-dev: #3f6d12;
+  --c-dev-soft: #eaf6d9;
+  --c-privacy: #0f6e4a;
+  --c-privacy-soft: #dcf6ea;
 }
 
 [data-theme='dark'] {
   color-scheme: dark;
-  --bg: #0a0b0d;
-  --surface: #111318;
-  --surface-2: #181b21;
-  --line: #22262d;
-  --line-strong: #353a44;
-  --fg: #f1f3f6;
-  --muted: #a6adb9;
-  --faint: #7e8694;
-  --accent: #7c9bff;
-  --accent-fill: #2f5bff;
-  --accent-fill-hover: #4a70ff;
-  --accent-soft: #151a24;
-  --accent-ink: #ffffff;
-  --ok: #4fd18b;
-  --ok-soft: #0f2419;
-  --warn: #f5a524;
-  --warn-soft: #2a1d08;
-  --danger: #ff7a6e;
-  --danger-soft: #2c1210;
-  --checker-a: #1a1d22;
-  --checker-b: #121418;
-  --shadow: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 12px 32px -16px rgb(0 0 0 / 0.6);
+  --bg: #14110e;
+  --surface: #1d1915;
+  --surface-2: #27211c;
+  --line: #322b25;
+  --line-strong: #4a4038;
+  --fg: #f8f1e9;
+  --muted: #c7baad;
+  --faint: #9d9083;
+  --accent: #ff9a5f;
+  --accent-fill: #ff7a3d;
+  --accent-fill-hover: #ff8c55;
+  --accent-depth: #a8461a;
+  --accent-soft: #33221a;
+  --accent-ink: #1f0d03;
+  --ok: #5fdc98;
+  --ok-soft: #142a1d;
+  --warn: #ffb547;
+  --warn-soft: #2e2210;
+  --danger: #ff8579;
+  --danger-soft: #331715;
+  --checker-a: #27211c;
+  --checker-b: #1b1713;
+  --btn-depth: #0c0a08;
+  --shadow: 0 1px 0 rgb(255 240 225 / 0.04) inset, 0 14px 34px -18px rgb(0 0 0 / 0.7);
+  --c-image: #ffbb5c;
+  --c-image-soft: #33261a;
+  --c-video: #5fd6e2;
+  --c-video-soft: #16292b;
+  --c-audio: #ff9bb6;
+  --c-audio-soft: #331d24;
+  --c-writing: #f3d466;
+  --c-writing-soft: #302a16;
+  --c-docs: #a9b9ff;
+  --c-docs-soft: #1f2333;
+  --c-dev: #b0e37c;
+  --c-dev-soft: #222c18;
+  --c-privacy: #74e2b5;
+  --c-privacy-soft: #162b22;
 }
 
 @theme inline {
@@ -110,10 +185,15 @@
   --color-warn-soft: var(--warn-soft);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
-  --font-display: 'Schibsted Grotesk Variable', 'Schibsted Fallback', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Display Fallback', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Inter Variable', 'Inter Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --color-cat: var(--cat);
+  --color-cat-soft: var(--cat-soft);
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* A short, bouncy spring (overshoots ~8%, settles fast). Only ever used on transform. */
+  --ease-spring: linear(0, 0.006, 0.025 2.8%, 0.101 6.1%, 0.539 18.9%, 0.721 25.3%, 0.849 31.5%, 0.937 38.1%, 0.968 41.8%, 0.991 45.7%, 1.006 50.1%, 1.015 55%, 1.017 63.9%, 1.001 85.9%, 1);
+  --ease-bounce: linear(0, 0.13 4%, 0.5 12%, 0.88 20%, 1.06 28%, 1.09 33%, 1.06 40%, 0.99 55%, 1.005 70%, 1);
 }
 
 @layer base {
@@ -133,20 +213,21 @@
     background: color-mix(in oklab, var(--accent-fill) 28%, transparent);
   }
   :focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-    border-radius: 6px;
+    outline: 2.5px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 10px;
   }
   h1,
   h2,
   h3 {
     font-family: var(--font-display);
-    font-weight: 600;
-    letter-spacing: -0.025em;
+    font-weight: 700;
+    letter-spacing: -0.02em;
     text-wrap: balance;
   }
   h1 {
-    letter-spacing: -0.04em;
+    font-weight: 750;
+    letter-spacing: -0.035em;
   }
   code,
   kbd,
@@ -169,26 +250,60 @@
   }
 }
 
+/*
+ * Chunky buttons with a press-depth edge: the edge is a static box-shadow, and pressing moves the
+ * button down onto it (transform only), with a quick spring back.
+ */
 @utility btn {
-  @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold whitespace-nowrap transition sm:min-h-10
-    select-none active:translate-y-px disabled:cursor-not-allowed disabled:opacity-45 disabled:active:translate-y-0;
+  @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold whitespace-nowrap select-none
+    disabled:cursor-not-allowed disabled:opacity-45;
+  transition:
+    transform 260ms var(--ease-spring),
+    background-color 150ms,
+    border-color 150ms,
+    color 150ms;
+  &:not(:disabled):active {
+    transform: translateY(2px);
+    transition-duration: 60ms;
+  }
 }
 @utility btn-primary {
-  @apply btn text-accent-ink;
+  @apply btn font-bold text-accent-ink;
   background: var(--accent-fill);
-  box-shadow: 0 1px 0 rgb(255 255 255 / 0.18) inset, 0 1px 2px rgb(11 13 18 / 0.2);
+  box-shadow: 0 3px 0 0 var(--accent-depth);
   &:not(:disabled):hover {
     background: var(--accent-fill-hover);
   }
+  &:not(:disabled):active {
+    box-shadow: 0 1px 0 0 var(--accent-depth);
+  }
 }
 @utility btn-ghost {
-  @apply btn border border-line bg-surface text-fg hover:border-line-strong hover:bg-surface-2;
+  @apply btn border border-line-strong bg-surface text-fg hover:bg-surface-2;
+  box-shadow: 0 3px 0 0 var(--btn-depth);
+  &:not(:disabled):active {
+    box-shadow: 0 1px 0 0 var(--btn-depth);
+  }
 }
 @utility btn-quiet {
   @apply btn px-3 font-medium text-muted hover:bg-surface-2 hover:text-fg;
 }
 @utility card {
-  @apply rounded-xl border border-line bg-surface;
+  @apply rounded-[20px] border border-line bg-surface;
+}
+/* Segmented choices (radio/checkbox inside a label). */
+@utility choice {
+  @apply inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-sm font-medium text-muted select-none hover:border-line-strong hover:text-fg sm:min-h-9 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent;
+  transition:
+    transform 260ms var(--ease-spring),
+    background-color 150ms,
+    color 150ms;
+  &:active {
+    transform: scale(0.96);
+  }
+}
+@utility choice-on {
+  @apply border-transparent bg-fg text-bg hover:border-transparent hover:text-bg;
 }
 /* Bigger touch area for small standalone links, without moving anything. */
 @utility tap {
@@ -201,17 +316,17 @@
   }
 }
 @utility chip {
-  @apply inline-flex items-center gap-1.5 rounded-md border border-line px-2 py-0.5 text-xs font-medium text-muted;
+  @apply inline-flex items-center gap-1.5 rounded-full border border-line px-2.5 py-0.5 text-xs font-medium text-muted;
 }
 @utility field {
   /* 16px text on phones so iOS doesn't zoom in on focus; 44px tall for touch. */
-  @apply min-h-11 w-full rounded-lg border border-line bg-surface px-3 py-2 text-base text-fg sm:min-h-0 sm:text-sm transition placeholder:text-faint hover:border-line-strong focus:border-accent focus:ring-3 focus:ring-accent/15 focus:outline-none;
+  @apply min-h-11 w-full rounded-xl border border-line bg-surface px-3 py-2 text-base text-fg sm:min-h-0 sm:text-sm transition placeholder:text-faint hover:border-line-strong focus:border-accent focus:ring-3 focus:ring-accent/15 focus:outline-none;
 }
 @utility label {
-  @apply mb-1.5 block font-mono text-[11px] font-medium tracking-[0.08em] text-faint uppercase;
+  @apply mb-1.5 block text-[13px] font-semibold text-muted;
 }
 @utility eyebrow {
-  @apply font-mono text-[11px] font-medium tracking-[0.12em] text-faint uppercase;
+  @apply font-mono text-[11px] font-medium tracking-[0.1em] text-faint uppercase;
 }
 @utility kbd {
   @apply inline-grid h-5 min-w-5 place-items-center rounded border border-line bg-surface-2 px-1 font-mono text-[11px] leading-none text-faint;
@@ -273,4 +388,72 @@
 }
 .rise {
   animation: rise 180ms var(--ease-out) both;
+}
+
+/* Category colours: set --cat / --cat-soft on a tile or page (accent by default). */
+:root { --cat: var(--accent); --cat-soft: var(--accent-soft); }
+.cat-image { --cat: var(--c-image); --cat-soft: var(--c-image-soft); }
+.cat-video { --cat: var(--c-video); --cat-soft: var(--c-video-soft); }
+.cat-audio { --cat: var(--c-audio); --cat-soft: var(--c-audio-soft); }
+.cat-writing { --cat: var(--c-writing); --cat-soft: var(--c-writing-soft); }
+.cat-docs { --cat: var(--c-docs); --cat-soft: var(--c-docs-soft); }
+.cat-dev { --cat: var(--c-dev); --cat-soft: var(--c-dev-soft); }
+.cat-privacy { --cat: var(--c-privacy); --cat-soft: var(--c-privacy-soft); }
+
+/* A satisfying moment when a result appears: a quick springy scale-in. */
+/* Loading skeletons on tool pages (static and React) are clipped to the reserved height, so the swap to the app moves nothing. */
+.tool-stage [aria-busy='true'] {
+  max-height: var(--reserve-m);
+  overflow: hidden;
+}
+@media (min-width: 768px) {
+  .tool-stage [aria-busy='true'] {
+    max-height: var(--reserve-t);
+  }
+}
+@media (min-width: 1024px) {
+  .tool-stage [aria-busy='true'] {
+    max-height: var(--reserve-d);
+  }
+}
+
+/* Sliders get a full 44px touch row on phones. */
+@media (max-width: 47.99rem) {
+  input[type='range'] {
+    min-height: 2.75rem;
+  }
+}
+
+/* Drop zone: the icon hops up when you hover or drag a file over it (transform only). */
+.drop-icon {
+  transition: transform 380ms var(--ease-bounce);
+}
+.drop:hover .drop-icon,
+.drop:focus-visible .drop-icon {
+  transform: translateY(-4px) rotate(-6deg);
+}
+.drop-icon.is-over {
+  transform: translateY(-6px) scale(1.12);
+}
+@media (prefers-reduced-motion: reduce) {
+  .drop-icon,
+  .drop:hover .drop-icon,
+  .drop-icon.is-over {
+    transform: none;
+    transition: none;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.pop-in {
+  animation: pop-in 420ms var(--ease-spring) both;
 }

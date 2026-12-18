@@ -15,3 +15,10 @@ for (const f of ['tesseract-core-lstm.wasm.js', 'tesseract-core-simd-lstm.wasm.j
   cpSync(join(core, f), join(out, f));
 }
 console.log('vendor: copied tesseract.js worker + LSTM cores');
+
+// MediaPipe Tasks (vision) WebAssembly runtime, also served from our own origin.
+const mp = dirname(require.resolve('@mediapipe/tasks-vision/vision_wasm_internal.js'));
+const mpOut = new URL('../public/vendor/mediapipe/', import.meta.url).pathname;
+mkdirSync(mpOut, { recursive: true });
+for (const f of ['vision_wasm_internal.js', 'vision_wasm_internal.wasm', 'vision_wasm_module_internal.js', 'vision_wasm_module_internal.wasm']) cpSync(join(mp, f), join(mpOut, f));
+console.log('vendor: copied MediaPipe vision wasm');

@@ -51,6 +51,7 @@ const meta: ToolMeta = {
     { q: 'Can I use the results commercially?', a: 'The Swin2SR models are Apache-2.0 licensed, which allows commercial use. Make sure you own the rights to the image itself.' },
   ],
   order: 8,
+  preview: 'upscale',
 };
 
 export default meta;

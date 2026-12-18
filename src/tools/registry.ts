@@ -43,5 +43,5 @@ export function allModels() {
 }
 
 export function formatMB(mb: number) {
-  return mb >= 1000 ? `${(mb / 1000).toFixed(1)} GB` : `${Math.round(mb)} MB`;
+  return mb >= 1000 ? `${(mb / 1000).toFixed(1)} GB` : mb < 1 ? `${Math.max(1, Math.round(mb * 1000))} KB` : `${Math.round(mb)} MB`;
 }

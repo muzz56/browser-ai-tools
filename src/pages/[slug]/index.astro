@@ -53,16 +53,17 @@ const jsonLd = [
 ---
 
 <Base title={tool.title} description={tool.description} jsonLd={jsonLd} ogImage={`og/${tool.slug}.png`}>
-  <div class="mx-auto max-w-5xl px-4 pt-8 sm:px-6 sm:pt-12">
-    <nav aria-label="Breadcrumb" class="eyebrow mb-6 flex items-center gap-2">
+  <div class={`mx-auto max-w-5xl px-4 pt-8 sm:px-6 sm:pt-12 cat-${tool.category}`}>
+    <nav aria-label="Breadcrumb" class="mb-5 flex items-center gap-2 text-sm font-medium text-muted">
       <a href={url('')} class="tap hover:text-fg">Tools</a>
-      <span aria-hidden="true">/</span>
-      <span>{CATEGORY_LABELS[tool.category]}</span>
+      <span aria-hidden="true" class="text-faint">/</span>
+      <span class="inline-flex items-center gap-1.5 text-cat"><span class="size-2 rounded-full bg-cat" aria-hidden="true"></span>{CATEGORY_LABELS[tool.category]}</span>
+      {tool.isNew && <span class="ml-1 rounded-full bg-cat-soft px-2 py-0.5 text-[11px] font-bold tracking-wide text-cat uppercase">New</span>}
     </nav>
 
-    <header class="mb-6 grid gap-x-5 sm:mb-8 sm:grid-cols-[3rem_1fr]">
-      <span class="hidden size-12 place-items-center rounded-lg border border-line bg-surface text-fg sm:grid">
-        <ToolIcon name={tool.icon} size={24} />
+    <header class="mb-6 grid gap-x-5 sm:mb-7 sm:grid-cols-[3.5rem_1fr]">
+      <span class="hero-icon hidden size-14 place-items-center rounded-2xl bg-cat-soft text-cat sm:grid">
+        <ToolIcon name={tool.icon} size={26} />
       </span>
       <div>
         <h1 class="text-[2rem] leading-[1.05] sm:text-[2.75rem]">{tool.title}</h1>
@@ -70,17 +71,18 @@ const jsonLd = [
       </div>
     </header>
 
-    <ul class="mb-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-line py-2.5 text-sm" aria-label="About this tool">
-      <li class="flex items-center gap-2 font-medium text-fg">
-        <svg class="text-ok" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg>
+    <ul class="facts mb-5 flex flex-wrap items-center gap-2 text-sm" aria-label="About this tool">
+      <li class="flex items-center gap-2 font-semibold text-ok">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg>
         Runs on your device. Files never leave this tab.
       </li>
       <li class="text-muted">{gpuLabel}</li>
       {
         tool.models.length > 0 && (
           <li class="text-muted">
-            <span class="font-mono text-fg tabular-nums">{formatMB(Math.min(...tool.models.map((m) => m.sizeMB)))}</span>
-            {tool.models.length > 1 ? ' smallest model' : ' model'}, cached after first use
+            {tool.models.some((m) => m.sizeMB === 0) && 'Built into Chrome, or a '}
+            <span class="font-mono text-fg tabular-nums">{formatMB(Math.min(...tool.models.map((m) => m.sizeMB).filter((s) => s > 0)))}</span>
+            {tool.models.filter((m) => m.sizeMB > 0).length > 1 ? ' smallest model' : ' model'}, cached after first use
           </li>
         )
       }
@@ -90,20 +92,20 @@ const jsonLd = [
       <ToolRunner client:only="react" slug={tool.slug}>
         <div slot="fallback" class="space-y-4" aria-busy="true" aria-label="Loading the tool">
           <div class="card h-40 p-4 sm:p-5"><div class="shimmer h-full rounded-lg bg-surface-2"></div></div>
-          <div class="shimmer min-h-64 rounded-xl border border-line bg-surface sm:min-h-80"></div>
+          <div class="shimmer min-h-64 rounded-[24px] border-2 border-dashed border-line-strong bg-surface sm:min-h-80"></div>
         </div>
       </ToolRunner>
     </section>
 
     <div class="mt-20 grid gap-12 lg:grid-cols-12">
       <section aria-labelledby="how" class="lg:col-span-7">
-        <h2 id="how" class="border-t border-fg pt-4 text-2xl">How it works</h2>
+        <h2 id="how" class="sec-h text-2xl">How it works</h2>
         <p class="mt-3 max-w-[40rem] text-muted">{tool.intro}</p>
         <ol class="mt-5">
           {
             tool.howItWorks.map((step, i) => (
-              <li class="grid grid-cols-[2.5rem_1fr] border-b border-line py-3 first:border-t">
-                <span class="pt-0.5 font-mono text-sm text-faint tabular-nums">{String(i + 1).padStart(2, '0')}</span>
+              <li class="grid grid-cols-[2.5rem_1fr] items-start py-2.5">
+                <span class="grid size-7 place-items-center rounded-full bg-cat-soft text-sm font-bold text-cat tabular-nums">{i + 1}</span>
                 <span class="text-muted">{step}</span>
               </li>
             ))
@@ -112,17 +114,18 @@ const jsonLd = [
       </section>
 
       <aside aria-labelledby="models" class="h-fit lg:col-span-5">
-        <h2 id="models" class="border-t border-fg pt-4 text-2xl">{tool.models.length > 1 ? 'Models & licences' : 'Model & licence'}</h2>
-        <ul class="mt-5 text-sm">
+        <h2 id="models" class="sec-h text-2xl">{tool.models.length > 1 ? 'Models & licences' : 'Model & licence'}</h2>
+        <ul class="mt-5 space-y-2.5 text-sm">
+          {tool.models.length === 0 && <li class="card p-4 text-muted">No AI model: this tool is plain code that runs in your browser, so there is nothing to download.</li>}
           {
             tool.models.map((m) => (
-              <li class="border-b border-line py-3 first:border-t">
+              <li class="card p-4">
                 <div class="flex items-baseline justify-between gap-3">
                   <a href={m.licenseUrl} class="tap font-medium underline decoration-line-strong underline-offset-4 hover:text-accent hover:decoration-accent" rel="noopener">
                     {m.name}
                   </a>
                   <span class="shrink-0 font-mono text-xs text-faint tabular-nums">
-                    {formatMB(m.sizeMB)}
+                    {m.sizeMB ? formatMB(m.sizeMB) : 'Built in'}
                     {m.webgpuSizeMB ? ` · ${formatMB(m.webgpuSizeMB)} GPU` : ''}
                   </span>
                 </div>
@@ -142,12 +145,12 @@ const jsonLd = [
     </div>
 
     <section aria-labelledby="faq" class="mt-20">
-      <h2 id="faq" class="border-t border-fg pt-4 text-2xl">Questions</h2>
-      <div class="mt-5 border-t border-line">
+      <h2 id="faq" class="sec-h text-2xl">Questions</h2>
+      <div class="card mt-5 divide-y divide-line px-4 sm:px-5">
         {
           tool.faq.map((f) => (
-            <details class="group border-b border-line">
-              <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-3 font-medium transition hover:text-accent [&::-webkit-details-marker]:hidden">
+            <details class="group">
+              <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-3.5 font-semibold transition hover:text-accent [&::-webkit-details-marker]:hidden">
                 {f.q}
                 <svg class="shrink-0 text-faint transition-transform duration-200 group-open:rotate-45" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
               </summary>
@@ -159,13 +162,13 @@ const jsonLd = [
     </section>
 
     <section aria-labelledby="more" class="mt-20">
-      <h2 id="more" class="border-t border-fg pt-4 text-2xl">More tools</h2>
-      <ul class="mt-5 grid border-t border-line sm:grid-cols-3 sm:border-t-0">
+      <h2 id="more" class="sec-h text-2xl">More tools</h2>
+      <ul class="mt-5 grid gap-3 sm:grid-cols-3">
         {
           related.map((t) => (
-            <li class="border-b border-line sm:border-t sm:border-b-0 sm:[&:not(:first-child)]:border-l sm:[&:not(:first-child)]:pl-5 sm:[&:not(:last-child)]:pr-5">
-              <a href={url(`${t.slug}/`)} class="group flex h-full items-start gap-3 py-4">
-                <span class="mt-0.5 text-faint transition group-hover:text-fg"><ToolIcon name={t.icon} size={18} /></span>
+            <li class={`cat-${t.category}`}>
+              <a href={url(`${t.slug}/`)} class="more-card card group flex h-full items-start gap-3 p-4">
+                <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-cat-soft text-cat"><ToolIcon name={t.icon} size={18} /></span>
                 <span>
                   <span class="block font-semibold transition group-hover:text-accent">{t.name}</span>
                   <span class="mt-0.5 block text-sm text-muted">{t.blurb}</span>
@@ -180,6 +183,36 @@ const jsonLd = [
 </Base>
 
 <style>
+  .facts li {
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0.3rem 0.8rem;
+    background: var(--surface);
+  }
+  .sec-h {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .sec-h::before {
+    content: '';
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 999px;
+    background: var(--cat);
+  }
+  .more-card {
+    transition: transform 320ms var(--ease-spring), border-color 150ms;
+  }
+  .more-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--line-strong);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .more-card:hover {
+      transform: none;
+    }
+  }
   .tool-stage {
     min-height: var(--reserve-m);
   }

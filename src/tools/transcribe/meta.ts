@@ -51,6 +51,8 @@ const meta: ToolMeta = {
     { q: 'Which file types work?', a: 'Anything your browser can play: MP3, WAV, M4A, AAC, OGG, FLAC, WebM, MP4 and MOV (with a supported codec).' },
   ],
   order: 2,
+  tile: 'wide',
+  preview: 'wave',
 };
 
 export default meta;

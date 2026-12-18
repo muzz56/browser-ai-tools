@@ -9,9 +9,9 @@
  * Nothing else needs to be registered: src/tools/registry.ts picks the folder up with import.meta.glob.
  */
 
-export type Category = 'image' | 'audio' | 'text' | 'chat';
+export type Category = 'image' | 'video' | 'audio' | 'writing' | 'docs' | 'dev' | 'privacy';
 
-export type Runtime = 'transformers.js' | 'web-llm' | 'tesseract.js';
+export type Runtime = 'transformers.js' | 'web-llm' | 'tesseract.js' | 'mediapipe' | 'onnxruntime-web' | 'chrome-ai' | 'kokoro-js';
 
 /** How the tool uses WebGPU. */
 export type GpuNeed =
@@ -73,11 +73,20 @@ export interface ToolMeta {
   order: number;
   /** Optional "new" ribbon. */
   isNew?: boolean;
+  /** Headline tools get a bigger tile on the home page. */
+  tile?: 'hero' | 'wide' | 'normal';
+  /** Which tiny looping preview the home tile shows (see src/components/TilePreview.astro). */
+  preview?: string;
+  /** Needs a camera (shown on the tile and page). */
+  camera?: boolean;
 }
 
 export const CATEGORY_LABELS: Record<Category, string> = {
   image: 'Image',
-  audio: 'Audio & video',
-  text: 'Text & documents',
-  chat: 'Chat',
+  video: 'Camera & video',
+  audio: 'Audio & voice',
+  writing: 'Writing & chat',
+  docs: 'Documents & PDF',
+  dev: 'Developer',
+  privacy: 'Privacy',
 };

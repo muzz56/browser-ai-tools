@@ -36,7 +36,7 @@ function Skeleton() {
         </div>
         <div className="shimmer h-11 w-52 rounded-lg bg-surface-2" />
       </div>
-      <div className="shimmer min-h-64 rounded-xl border border-line bg-surface sm:min-h-80" />
+      <div className="shimmer min-h-64 rounded-[24px] border-2 border-dashed border-line-strong bg-surface sm:min-h-80" />
     </div>
   );
 }

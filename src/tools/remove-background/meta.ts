@@ -53,6 +53,8 @@ const meta: ToolMeta = {
     { q: 'Does it work offline?', a: 'Once the model is cached, yes: the page and model load from your browser cache. The first visit needs a connection to download the model.' },
   ],
   order: 1,
+  tile: 'hero',
+  preview: 'cutout',
 };
 
 export default meta;

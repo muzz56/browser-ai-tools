@@ -3,7 +3,6 @@ import { defineWorker } from '../../lib/worker-runtime';
 
 const TILE = 128;
 const PAD = 12;
-const SCALE = 2;
 
 defineWorker({
   async load({ device, options, progress }) {
@@ -12,10 +11,10 @@ defineWorker({
       dtype: 'fp32',
       progress_callback: progress,
     })) as ImageToImagePipeline;
-    return { up };
+    return { up, scale: Number(options.scale ?? 2) };
   },
   describe: () => 'fp32',
-  async run({ up }, input: { bitmap: ImageBitmap }, { partial }) {
+  async run({ up, scale: SCALE }, input: { bitmap: ImageBitmap }, { partial }) {
     const t0 = performance.now();
     const { width: W, height: H } = input.bitmap;
     const src = new OffscreenCanvas(W, H);

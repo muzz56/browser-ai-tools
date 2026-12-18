@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import ToolIcon from '../components/ToolIcon.astro';
+import TilePreview from '../components/TilePreview.astro';
 import { tools, categories, formatMB, allModels } from '../tools/registry';
 import { CATEGORY_LABELS } from '../tools/types';
 import { SITE, url } from '../lib/site';
@@ -19,178 +20,176 @@ const jsonLd = [
     itemListElement: tools.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.name, url: new URL(url(`${t.slug}/`), Astro.site).href })),
   },
 ];
-const sizes = allModels().map((m) => m.sizeMB);
-const spec = [
-  { k: 'Uploads', v: '0 bytes', note: 'Your files are read by this tab and nothing else.', ok: true },
-  { k: 'Account', v: 'None', note: 'No sign-up, no API key, no usage limits.' },
-  { k: 'Runs on', v: 'Your device', note: 'GPU through WebGPU, or CPU through WebAssembly.' },
-  { k: 'Models', v: `${formatMB(Math.min(...sizes))}–${formatMB(Math.max(...sizes))}`, note: 'Downloaded once with your OK, then cached.' },
-  { k: 'Source', v: 'Open, MIT', note: 'Every model and licence credited.' },
-];
-const pad = (n: number) => String(n).padStart(2, '0');
+const modelCount = allModels().filter((m) => m.sizeMB > 0).length;
+const newCount = tools.filter((t) => t.isNew).length;
+const span = (t: (typeof tools)[number]) =>
+  t.tile === 'hero' ? 'col-span-2 md:row-span-2' : t.tile === 'wide' ? 'col-span-2' : 'col-span-1';
 ---
-
 <Base title={SITE.name} description={SITE.description} jsonLd={jsonLd}>
-  <section class="mx-auto grid max-w-6xl gap-x-12 gap-y-12 px-4 pt-12 pb-16 sm:px-6 sm:pt-20 sm:pb-20 lg:grid-cols-12">
-    <div class="lg:col-span-7">
-      <p class="eyebrow">{pad(tools.length)} tools · WebGPU + WebAssembly<span class="hidden sm:inline"> · Open source</span></p>
-      <h1 class="mt-5 text-[2.75rem] leading-[0.98] sm:text-[4.5rem]">
-        AI tools that <span class="text-accent">never upload</span> your files.
-      </h1>
-      <p class="mt-6 max-w-[34rem] text-lg leading-relaxed text-muted">
-        Remove backgrounds, transcribe recordings, read screenshots, redact documents and more. Each model downloads once, then runs
-        on your own device, inside this tab.
-      </p>
-      <div class="mt-8 flex flex-wrap gap-3">
-        <a href="#tools" class="btn-primary h-11 px-5">Browse the tools</a>
-        <a href={url('about/')} class="btn-ghost h-11 px-5">How it works</a>
-      </div>
-    </div>
-
-    <aside class="self-end lg:col-span-5" aria-labelledby="spec-title">
-      <p id="spec-title" class="eyebrow mb-3">Spec sheet</p>
-      <dl class="border-t border-fg">
-        {
-          spec.map((s) => (
-            <div class="grid grid-cols-[6.5rem_1fr] gap-x-4 border-b border-line py-3 sm:grid-cols-[7.5rem_1fr]">
-              <dt class="pt-0.5 text-sm text-faint">{s.k}</dt>
-              <dd>
-                <span class:list={['font-mono text-[15px] font-medium', s.ok ? 'text-ok' : 'text-fg']}>{s.v}</span>
-                <span class="mt-0.5 block text-sm text-muted">{s.note}</span>
-              </dd>
-            </div>
-          ))
-        }
-      </dl>
-    </aside>
+  <section class="mx-auto max-w-6xl px-4 pt-10 pb-8 sm:px-6 sm:pt-16 sm:pb-10">
+    <h1 class="max-w-[15ch] text-[2.6rem] leading-[0.98] sm:text-[4.25rem]">
+      AI tools that <span class="text-accent">never upload</span> your files.
+    </h1>
+    <p class="mt-5 max-w-[38rem] text-lg leading-relaxed text-muted">
+      A workbench of {tools.length} tools for photos, sound, video, writing and code. Each model downloads once, then runs on your own
+      device, inside this tab.
+    </p>
+    <ul class="mt-6 flex flex-wrap gap-2 text-sm" aria-label="At a glance">
+      <li class="stat"><b>0</b> uploads</li>
+      <li class="stat"><b>{tools.length}</b> tools</li>
+      <li class="stat"><b>{modelCount}</b> open models</li>
+      <li class="stat">No account</li>
+    </ul>
   </section>
 
   <section id="tools" class="mx-auto max-w-6xl scroll-mt-20 px-4 sm:px-6" aria-labelledby="tools-heading">
-    <div class="flex flex-col gap-4 border-t border-fg pt-5 lg:flex-row lg:items-center lg:justify-between">
-      <h2 id="tools-heading" class="text-2xl sm:text-[1.75rem]">
-        Tools <span class="font-mono text-base font-normal text-faint tabular-nums" id="tool-count">{pad(tools.length)}</span>
-      </h2>
-      <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <div role="group" aria-label="Filter by category" class="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 sm:pb-0" id="cat-filter">
-          <button type="button" data-cat="all" aria-pressed="true" class="cat-btn">All</button>
-          {
-            categories.map((c) => (
-              <button type="button" data-cat={c.id} aria-pressed="false" class="cat-btn">
-                {c.label} <span class="font-mono text-faint">{c.count}</span>
-              </button>
-            ))
-          }
-        </div>
-        <label class="relative block sm:w-64">
-          <span class="sr-only">Search tools</span>
-          <svg class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-faint" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
-          <input id="tool-search" type="search" placeholder="Search tools" class="field h-11 pr-9 pl-9 sm:h-10" autocomplete="off" aria-describedby="kbd-hint" />
-          <kbd class="kbd pointer-events-none absolute top-1/2 right-2.5 hidden -translate-y-1/2 sm:inline-grid" aria-hidden="true">/</kbd>
-        </label>
+    <h2 id="tools-heading" class="sr-only">Tools</h2>
+    <div class="toolbar">
+      <label class="relative block w-full md:max-w-xs">
+        <span class="sr-only">Search tools</span>
+        <svg class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-faint" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+        <input id="tool-search" type="search" placeholder={`Search ${tools.length} tools`} class="field h-12 rounded-full pr-10 pl-10 sm:h-12" autocomplete="off" aria-describedby="kbd-hint" />
+        <kbd class="kbd pointer-events-none absolute top-1/2 right-3.5 hidden -translate-y-1/2 sm:inline-grid" aria-hidden="true">/</kbd>
+      </label>
+      <div role="group" aria-label="Filter by category" class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:px-0 md:pb-0" id="cat-filter">
+        <button type="button" data-cat="all" aria-pressed="true" class="cat-btn">All <span>{tools.length}</span></button>
+        {newCount > 0 && <button type="button" data-cat="new" aria-pressed="false" class="cat-btn">New <span>{newCount}</span></button>}
+        {
+          categories.map((c) => (
+            <button type="button" data-cat={c.id} aria-pressed="false" class={`cat-btn cat-${c.id}`}>
+              <i class="cat-dot" aria-hidden="true" />
+              {c.label} <span>{c.count}</span>
+            </button>
+          ))
+        }
       </div>
     </div>
+    <p class="sr-only" aria-live="polite" id="tool-count">{tools.length} tools</p>
 
-    <div class="mt-4 hidden grid-cols-[2.5rem_2.75rem_1fr_9rem_6rem_8.5rem_1.25rem] gap-x-4 border-b border-line pb-2 lg:grid" aria-hidden="true">
-      <span class="eyebrow">No.</span><span></span><span class="eyebrow">Tool</span><span class="eyebrow">Category</span><span class="eyebrow text-right">Download</span><span class="eyebrow">Hardware</span><span></span>
-    </div>
-
-    <ol id="tool-grid" class="border-b border-line">
+    <ul id="tool-grid" class="bento mt-5">
       {
-        tools.map((t, i) => {
-          const size = Math.min(...t.models.map((m) => m.sizeMB));
+        tools.map((t) => {
+          const sizes = t.models.map((m) => m.sizeMB).filter((s) => s > 0);
+          const size = Math.min(...sizes);
+          const builtIn = t.models.some((m) => m.sizeMB === 0);
           const haystack = [t.name, t.title, t.description, CATEGORY_LABELS[t.category], ...t.keywords, ...t.models.map((m) => m.name)].join(' ').toLowerCase();
           return (
-            <li data-cat={t.category} data-search={haystack} class="border-t border-line first:border-t-0">
-              <a
-                href={url(`${t.slug}/`)}
-                class="tool-row group grid grid-cols-[2.75rem_1fr_1.25rem] items-center gap-x-4 gap-y-1 py-4 lg:grid-cols-[2.5rem_2.75rem_1fr_9rem_6rem_8.5rem_1.25rem] lg:py-3.5"
-              >
-                <span class="hidden font-mono text-sm text-faint tabular-nums lg:block">{pad(i + 1)}</span>
-                <span data-og="icon" class="row-span-2 grid size-11 place-items-center self-start rounded-lg border border-line bg-surface text-fg transition group-hover:border-line-strong lg:row-span-1 lg:self-center">
-                  <ToolIcon name={t.icon} size={20} />
-                </span>
-                <span class="min-w-0">
-                  <h3 class="text-[17px] leading-snug tracking-[-0.015em] transition group-hover:text-accent">{t.name}</h3>
-                  <span class="mt-0.5 block text-sm text-muted" data-og="blurb">{t.blurb}</span>
-                </span>
-                <span class="col-start-2 flex flex-wrap gap-x-3 gap-y-1 font-mono text-xs text-faint lg:contents">
-                  <span class="lg:font-sans lg:text-sm lg:text-muted" data-og="cat">{CATEGORY_LABELS[t.category]}</span>
-                  <span class="tabular-nums lg:text-right lg:text-sm" data-og="size">{t.models.length > 1 ? `${formatMB(size)}+` : formatMB(size)}</span>
-                  <span class="flex items-center gap-1.5 lg:font-sans lg:text-sm lg:text-muted" data-og="hw">
-                    <span class:list={['size-1.5 rounded-full', t.gpu === 'required' ? 'bg-warn' : 'bg-ok']} aria-hidden="true" />
-                    {t.gpu === 'required' ? 'WebGPU only' : t.gpu === 'none' ? 'Any CPU' : 'GPU or CPU'}
+            <li data-cat={t.category} data-new={t.isNew ? '1' : undefined} data-search={haystack} class={span(t)}>
+              <a href={url(`${t.slug}/`)} class={`tile cat-${t.category}`} data-tile={t.tile ?? 'normal'}>
+                <div class="tile-art">
+                  <TilePreview kind={t.preview ?? t.icon} />
+                  <span class="tile-icon">
+                    <ToolIcon name={t.icon} size={t.tile === 'hero' ? 22 : 18} />
                   </span>
-                </span>
-                <svg class="col-start-3 row-start-1 text-faint transition group-hover:translate-x-0.5 group-hover:text-fg lg:col-start-auto lg:row-start-auto" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"></path></svg>
+                  {t.isNew && <span class="tile-new">New</span>}
+                </div>
+                <div class="tile-body">
+                  <h3 class="tile-name">{t.name}</h3>
+                  <p class="tile-blurb">{t.blurb}</p>
+                  <p class="tile-meta">
+                    <span>{t.models.length === 0 ? 'No download' : builtIn ? `Built-in or ${formatMB(size)}` : sizes.length > 1 ? `${formatMB(size)}+` : formatMB(size)}</span>
+                    {t.gpu === 'required' && <span>WebGPU</span>}
+                    {t.camera && <span>Camera</span>}
+                  </p>
+                </div>
               </a>
             </li>
           );
         })
       }
-    </ol>
-    <div id="no-results" class="hidden border-b border-line py-12 text-center">
-      <p class="font-medium">No tool matches “<span id="no-results-q"></span>”.</p>
-      <p class="mt-1 text-sm text-muted">Try “subtitles”, “PDF” or “photo”, or <button type="button" id="clear-search" class="font-medium text-accent underline underline-offset-2">clear the search</button>.</p>
+    </ul>
+    <div id="no-results" class="hidden">
+      <svg width="88" height="72" viewBox="0 0 88 72" fill="none" aria-hidden="true" class="mx-auto text-faint"><rect x="6" y="40" width="76" height="10" rx="5" fill="currentColor" opacity=".25"></rect><rect x="14" y="50" width="6" height="18" rx="3" fill="currentColor" opacity=".25"></rect><rect x="68" y="50" width="6" height="18" rx="3" fill="currentColor" opacity=".25"></rect><circle cx="44" cy="24" r="14" stroke="currentColor" stroke-width="3"></circle><path d="m54 34 9 9" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path></svg>
+      <p class="mt-4 font-display text-xl font-bold">Nothing on the bench for “<span id="no-results-q"></span>”.</p>
+      <p class="mt-1 text-sm text-muted">Try “subtitles”, “PDF”, “voice” or “photo”, or <button type="button" id="clear-search" class="tap font-semibold text-accent underline underline-offset-2">show everything</button>.</p>
     </div>
-    <p id="kbd-hint" class="mt-3 hidden items-center gap-1.5 text-xs text-faint sm:flex">
-      <kbd class="kbd">/</kbd> search <kbd class="kbd ml-3">↑</kbd><kbd class="kbd">↓</kbd> move <kbd class="kbd ml-3">↵</kbd> open <kbd class="kbd ml-3">esc</kbd> clear
+    <p id="kbd-hint" class="mt-4 hidden items-center gap-1.5 text-xs text-faint sm:flex">
+      <kbd class="kbd">/</kbd> search <kbd class="kbd ml-3">↵</kbd> open the first match <kbd class="kbd ml-3">esc</kbd> clear
     </p>
   </section>
 
-  <section class="mx-auto mt-24 max-w-6xl px-4 sm:px-6" aria-labelledby="why">
-    <div class="grid gap-8 border-t border-fg pt-6 lg:grid-cols-12">
-      <div class="lg:col-span-4">
-        <h2 id="why" class="text-2xl sm:text-[1.75rem]">How it stays private</h2>
-        <p class="mt-3 max-w-sm text-muted">The model comes to your device; your files don't go anywhere.</p>
-        <a href={url('about/')} class="tap mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline hover:underline-offset-4">
+  <section class="mx-auto mt-20 max-w-6xl px-4 sm:px-6" aria-labelledby="why">
+    <div class="grid gap-4 md:grid-cols-3">
+      <div class="promise md:col-span-3 lg:col-span-1">
+        <h2 id="why" class="text-[1.75rem] leading-tight">How it stays private</h2>
+        <p class="mt-2 text-muted">The model comes to your device. Your files don't go anywhere.</p>
+        <a href={url('about/')} class="tap mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:underline hover:underline-offset-4">
           Check it yourself <span aria-hidden="true">→</span>
         </a>
       </div>
-      <ol class="lg:col-span-8">
-        {
-          [
-            ['You choose to download a model.', 'Each tool shows the model, its size and its licence. Nothing is fetched until you press the button.'],
-            ['It runs in a background worker.', 'On your GPU with WebGPU where available, otherwise on your CPU with WebAssembly. The page stays responsive.'],
-            ['Results stay in the tab.', 'Open your browser’s network panel while a tool works: processing makes no requests at all.'],
-          ].map(([h, b], i) => (
-            <li class="grid grid-cols-[2.5rem_1fr] gap-x-4 border-b border-line py-4 first:pt-0 sm:grid-cols-[3rem_1fr]">
-              <span class="font-mono text-sm text-faint tabular-nums">{pad(i + 1)}</span>
-              <p class="text-muted"><strong class="font-semibold text-fg">{h}</strong> {b}</p>
-            </li>
-          ))
-        }
-      </ol>
+      {
+        [
+          ['1', 'You choose to download.', 'Each tool shows the model, its size and licence. Nothing is fetched until you press the button.'],
+          ['2', 'It runs in a worker.', 'On your GPU with WebGPU, or on the CPU with WebAssembly. The page stays smooth.'],
+          ['3', 'Results stay in the tab.', 'Watch the network panel while a tool works: processing makes no requests at all.'],
+        ].map(([n, h, b]) => (
+          <div class="promise lg:row-start-1">
+            <span class="promise-n" aria-hidden="true">{n}</span>
+            <p class="mt-3 font-display text-lg font-bold">{h}</p>
+            <p class="mt-1 text-sm text-muted">{b}</p>
+          </div>
+        ))
+      }
     </div>
   </section>
 
   <style>
+    .stat {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.35rem;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--muted);
+    }
+    .stat b {
+      font-family: var(--font-display);
+      font-weight: 750;
+      color: var(--fg);
+    }
+    .toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    @media (min-width: 48rem) {
+      .toolbar {
+        flex-direction: row;
+        align-items: flex-start;
+      }
+    }
     .cat-btn {
       display: inline-flex;
       flex-shrink: 0;
       align-items: center;
-      gap: 0.375rem;
+      gap: 0.45rem;
       height: 2.75rem;
-      padding: 0 0.875rem;
-      border-radius: 0.5rem;
+      padding: 0 1rem;
+      border-radius: 999px;
       border: 1px solid var(--line);
       font-size: 0.875rem;
-      font-weight: 500;
+      font-weight: 600;
       color: var(--muted);
       background: var(--surface);
       cursor: pointer;
       transition:
-        border-color 150ms var(--ease-out),
-        color 150ms var(--ease-out),
-        background 150ms var(--ease-out);
+        transform 260ms var(--ease-spring),
+        color 150ms,
+        background-color 150ms;
     }
-    @media (min-width: 40rem) {
-      .cat-btn {
-        height: 2.5rem;
-      }
+    .cat-btn:active {
+      transform: scale(0.95);
+    }
+    .cat-btn span {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--faint);
     }
     .cat-btn:hover {
-      border-color: var(--line-strong);
       color: var(--fg);
+      border-color: var(--line-strong);
     }
     .cat-btn[aria-pressed='true'] {
       background: var(--fg);
@@ -198,20 +197,152 @@ const pad = (n: number) => String(n).padStart(2, '0');
       color: var(--bg);
     }
     .cat-btn[aria-pressed='true'] span {
-      color: color-mix(in oklab, var(--bg) 65%, var(--fg));
+      color: color-mix(in oklab, var(--bg) 70%, var(--fg));
     }
-    .tool-row {
-      margin-inline: -0.75rem;
-      padding-inline: 0.75rem;
-      border-radius: 0.5rem;
-      transition: background 150ms var(--ease-out);
+    .cat-dot {
+      width: 0.6rem;
+      height: 0.6rem;
+      border-radius: 50%;
+      background: var(--cat);
     }
-    .tool-row:hover,
-    .tool-row:focus-visible {
+    .bento {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-rows: minmax(15.5rem, auto);
+      grid-auto-flow: row dense;
+      gap: 0.75rem;
+    }
+    @media (min-width: 48rem) {
+      .bento {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1rem;
+      }
+    }
+    @media (min-width: 72rem) {
+      .bento {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+    }
+    .bento > li[hidden] {
+      display: none;
+    }
+    .tile {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      padding: 0.5rem;
+      border-radius: 24px;
       background: var(--surface);
+      border: 1px solid var(--line);
+      transition: transform 420ms var(--ease-spring);
     }
-    .tool-row:focus-visible {
-      outline-offset: -2px;
+    .tile:hover {
+      transform: translateY(-4px) rotate(-0.4deg);
+    }
+    .tile:active {
+      transform: translateY(0) scale(0.98);
+      transition-duration: 120ms;
+    }
+    .tile:focus-visible {
+      outline-offset: 3px;
+      border-radius: 24px;
+    }
+    .tile-art {
+      position: relative;
+      flex: 1;
+      min-height: 7.5rem;
+    }
+    .tile-icon {
+      position: absolute;
+      left: 0.6rem;
+      top: 0.6rem;
+      display: grid;
+      place-items: center;
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--cat);
+      box-shadow: 0 2px 0 0 color-mix(in oklab, var(--cat) 35%, transparent);
+    }
+    [data-tile='hero'] .tile-icon {
+      width: 2.75rem;
+      height: 2.75rem;
+      border-radius: 14px;
+    }
+    .tile-new {
+      position: absolute;
+      right: 0.6rem;
+      top: 0.6rem;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      background: var(--accent-fill);
+      color: var(--accent-ink);
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .tile-body {
+      padding: 0.75rem 0.5rem 0.4rem;
+    }
+    .tile-name {
+      font-size: 1.05rem;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+    [data-tile='hero'] .tile-name {
+      font-size: 1.5rem;
+    }
+    .tile-blurb {
+      margin-top: 0.25rem;
+      font-size: 0.875rem;
+      line-height: 1.4;
+      color: var(--muted);
+    }
+    .tile-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-top: 0.6rem;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--faint);
+    }
+    .tile-meta span {
+      padding: 0.1rem 0.45rem;
+      border-radius: 999px;
+      background: var(--surface-2);
+    }
+    @media (max-width: 47.99rem) {
+      [data-tile='normal'] .tile-blurb {
+        display: none;
+      }
+    }
+    #no-results:not(.hidden) {
+      display: block;
+      padding: 3rem 1rem;
+      text-align: center;
+      border-radius: 24px;
+      border: 1px dashed var(--line-strong);
+      margin-top: 1.25rem;
+    }
+    .promise {
+      padding: 1.5rem;
+      border-radius: 24px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+    }
+    .promise-n {
+      display: grid;
+      place-items: center;
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: var(--font-display);
+      font-weight: 800;
     }
   </style>
 
@@ -224,16 +355,17 @@ const pad = (n: number) => String(n).padStart(2, '0');
     const count = document.getElementById('tool-count')!;
     let cat = 'all';
     const visibleLinks = () => items.filter((li) => !li.hidden).map((li) => li.querySelector('a')!);
-    const catLabel = () => buttons.find((b) => b.dataset.cat === cat)?.firstChild?.textContent?.trim() ?? '';
+    const catLabel = () => buttons.find((b) => b.dataset.cat === cat)?.childNodes[cat === 'all' || cat === 'new' ? 0 : 1]?.textContent?.trim() ?? '';
     const apply = () => {
       const q = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
       let shown = 0;
       for (const li of items) {
-        const ok = (cat === 'all' || li.dataset.cat === cat) && q.every((w) => li.dataset.search!.includes(w));
+        const inCat = cat === 'all' || (cat === 'new' ? li.dataset.new === '1' : li.dataset.cat === cat);
+        const ok = inCat && q.every((w) => li.dataset.search!.includes(w));
         li.hidden = !ok;
         if (ok) shown++;
       }
-      count.textContent = String(shown).padStart(2, '0');
+      count.textContent = `${shown} tool${shown === 1 ? '' : 's'} shown`;
       emptyQ.textContent = search.value.trim() || catLabel();
       empty.classList.toggle('hidden', shown > 0);
     };
@@ -243,9 +375,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
         e.preventDefault();
         search.value = '';
         apply();
-      } else if (e.key === 'ArrowDown') {
-        e.preventDefault();
-        visibleLinks()[0]?.focus();
       } else if (e.key === 'Enter') {
         const first = visibleLinks()[0];
         if (first) location.href = first.href;
@@ -265,16 +394,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
         apply();
       });
     }
-    document.getElementById('tool-grid')!.addEventListener('keydown', (e) => {
-      if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
-      const links = visibleLinks();
-      const i = links.indexOf(document.activeElement as HTMLAnchorElement);
-      if (i < 0) return;
-      e.preventDefault();
-      const next = e.key === 'Home' ? 0 : e.key === 'End' ? links.length - 1 : e.key === 'ArrowDown' ? Math.min(i + 1, links.length - 1) : i - 1;
-      if (next < 0) search.focus();
-      else links[next].focus();
-    });
     window.addEventListener('keydown', (e) => {
       const tag = (document.activeElement as HTMLElement | null)?.tagName;
       if (e.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
@@ -283,5 +402,15 @@ const pad = (n: number) => String(n).padStart(2, '0');
         search.select();
       }
     });
+    // Tile previews only animate while on screen (and never under reduced motion, see TilePreview).
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) (e.target as HTMLElement).toggleAttribute('data-play', e.isIntersecting);
+        },
+        { rootMargin: '0px 0px -10% 0px' },
+      );
+      document.querySelectorAll('.tile').forEach((t) => io.observe(t));
+    }
   </script>
 </Base>

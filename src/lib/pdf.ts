@@ -1,5 +1,5 @@
-/** Extract plain text from a PDF on the device with Mozilla's PDF.js (lazy-loaded). */
-export async function pdfToText(file: Blob, onPage?: (done: number, total: number) => void): Promise<string> {
+/** Plain text of each page of a PDF, extracted on the device with Mozilla's PDF.js (lazy-loaded). */
+export async function pdfPages(file: Blob, onPage?: (done: number, total: number) => void): Promise<string[]> {
   const pdfjs = await import('pdfjs-dist');
   const workerUrl = (await import('pdfjs-dist/build/pdf.worker.min.mjs?url')).default;
   pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
@@ -27,10 +27,17 @@ export async function pdfToText(file: Blob, onPage?: (done: number, total: numbe
     onPage?.(i, doc.numPages);
   }
   await task.destroy();
-  // Re-join hyphenated line breaks and single newlines inside paragraphs.
-  return pages
-    .join('\n\n')
+  return pages.map(tidy);
+}
+
+/** Re-join hyphenated line breaks and single newlines inside paragraphs. */
+const tidy = (s: string) =>
+  s
     .replace(/(\w)-\n(\w)/g, '$1$2')
     .replace(/([^\n.!?:])\n(?=[a-z])/g, '$1 ')
     .trim();
+
+/** Extract plain text from a PDF on the device. */
+export async function pdfToText(file: Blob, onPage?: (done: number, total: number) => void): Promise<string> {
+  return (await pdfPages(file, onPage)).join('\n\n');
 }

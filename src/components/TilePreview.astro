@@ -1,0 +1,360 @@
+---
+/**
+ * Tiny looping scene on a home tile that hints at what the tool does. Pure HTML + CSS, animating
+ * only transform and opacity. Scenes play only while their tile is on screen ([data-play], set by
+ * an IntersectionObserver on the home page) and never under reduced motion.
+ */
+interface Props {
+  kind?: string;
+}
+const { kind = 'default' } = Astro.props;
+const bars = (n: number) => Array.from({ length: n }, (_, i) => i);
+const scene = (
+  {
+    cutout: 'cutout',
+    upscale: 'upscale',
+    caption: 'caption',
+    scan: 'scan',
+    depth: 'depth',
+    segment: 'segment',
+    restore: 'restore',
+    ask: 'ask',
+    search: 'search',
+    blur: 'blur',
+    detect: 'detect',
+    faces: 'faces',
+    wave: 'wave',
+    speak: 'wave',
+    diarize: 'diarize',
+    stems: 'stems',
+    sound: 'sound',
+    trim: 'trim',
+    chat: 'chat',
+    tone: 'chat',
+    reply: 'chat',
+    spell: 'spell',
+    summary: 'summary',
+    translate: 'translate',
+    pdf: 'pdf',
+    code: 'code',
+    regex: 'code',
+    sql: 'code',
+    json: 'code',
+    commit: 'code',
+    redact: 'redact',
+    metadata: 'redact',
+  } as Record<string, string>
+)[kind] ?? 'default';
+---
+
+<div class="pv" data-scene={scene} aria-hidden="true">
+  {
+    scene === 'cutout' && (
+      <>
+        <span class="pv-checker" />
+        <span class="pv-bgfill a-fade" />
+        <span class="pv-blob a-bob" />
+      </>
+    )
+  }
+  {
+    scene === 'upscale' && (
+      <>
+        <span class="pv-pixels a-fade">
+          {bars(9).map((i) => (
+            <i style={`--o:${[0.25, 0.6, 0.25, 0.6, 1, 0.6, 0.25, 0.6, 0.25][i]}`} />
+          ))}
+        </span>
+        <span class="pv-smooth a-fade-in" />
+      </>
+    )
+  }
+  {
+    (scene === 'caption' || scene === 'ask') && (
+      <>
+        <span class="pv-photo">
+          <i class="pv-sun" />
+          <i class="pv-hill" />
+        </span>
+        {scene === 'caption' ? (
+          <span class="pv-lines">
+            <i class="a-grow" style="--d:0s;--w:90%" />
+            <i class="a-grow" style="--d:.35s;--w:70%" />
+            <i class="a-grow" style="--d:.7s;--w:80%" />
+          </span>
+        ) : (
+          <span class="pv-bubble a-pop">?</span>
+        )}
+      </>
+    )
+  }
+  {
+    (scene === 'scan' || scene === 'pdf' || scene === 'redact' || scene === 'summary' || scene === 'spell') && (
+      <span class="pv-doc">
+        {bars(5).map((i) => (
+          <i
+            class:list={[scene === 'redact' && (i === 1 || i === 3) ? 'a-ink' : '', scene === 'summary' && i > 1 ? 'a-shrink' : '']}
+            style={`--w:${[92, 74, 86, 60, 80][i]}%;--d:${i * 0.25}s`}
+          />
+        ))}
+        {scene === 'scan' && <b class="pv-scanbar a-scan" />}
+        {scene === 'pdf' && <b class="pv-bubble pv-bubble-sm a-pop">…</b>}
+        {scene === 'spell' && <b class="pv-squiggle a-fade" />}
+        {scene === 'spell' && <b class="pv-check a-pop">✓</b>}
+      </span>
+    )
+  }
+  {
+    scene === 'depth' && (
+      <>
+        <span class="pv-layer pv-far a-sway" style="--x:3px" />
+        <span class="pv-layer pv-mid a-sway" style="--x:7px" />
+        <span class="pv-layer pv-near a-sway" style="--x:12px" />
+      </>
+    )
+  }
+  {
+    scene === 'segment' && (
+      <>
+        <span class="pv-blob pv-blob-sm" />
+        <span class="pv-ring a-pulse" />
+        <span class="pv-cursor a-tap" />
+      </>
+    )
+  }
+  {
+    scene === 'restore' && (
+      <>
+        <span class="pv-photo">
+          <i class="pv-sun" />
+          <i class="pv-hill" />
+        </span>
+        <span class="pv-noise a-fade" />
+      </>
+    )
+  }
+  {
+    scene === 'search' && (
+      <span class="pv-grid">
+        {bars(6).map((i) => (
+          <i style={`--d:${i * 0.4}s`} class="a-hit" />
+        ))}
+      </span>
+    )
+  }
+  {
+    (scene === 'blur' || scene === 'faces') && (
+      <>
+        <span class="pv-room" />
+        <span class="pv-bgfill a-fade" />
+        <span class="pv-person" />
+        {scene === 'faces' && <span class="pv-mosaic a-fade-in" />}
+      </>
+    )
+  }
+  {
+    scene === 'detect' && (
+      <>
+        <span class="pv-shape pv-shape-a" />
+        <span class="pv-shape pv-shape-b" />
+        <span class="pv-box pv-box-a a-pop" />
+        <span class="pv-box pv-box-b a-pop" style="--d:.5s" />
+      </>
+    )
+  }
+  {
+    (scene === 'wave' || scene === 'trim' || scene === 'diarize') && (
+      <span class:list={['pv-bars', scene === 'diarize' && 'pv-bars-two']}>
+        {bars(14).map((i) => (
+          <i class:list={['a-bar', scene === 'trim' && (i === 6 || i === 7) ? 'pv-gap a-fade' : '']} style={`--d:${(i % 7) * 0.12}s;--h:${[0.4, 0.8, 0.55, 1, 0.7, 0.45, 0.2, 0.2, 0.9, 0.6, 1, 0.5, 0.75, 0.4][i]}`} />
+        ))}
+      </span>
+    )
+  }
+  {
+    scene === 'stems' && (
+      <span class="pv-lanes">
+        {bars(4).map((l) => (
+          <span class="pv-lane" style={`--lane:${l}`}>
+            {bars(8).map((i) => (
+              <i class="a-bar" style={`--d:${((i + l * 3) % 8) * 0.1}s;--h:${0.3 + ((i * 7 + l * 3) % 7) / 10}`} />
+            ))}
+          </span>
+        ))}
+      </span>
+    )
+  }
+  {
+    scene === 'sound' && (
+      <>
+        <span class="pv-ripple a-ripple" />
+        <span class="pv-ripple a-ripple" style="--d:.8s" />
+        <span class="pv-dot" />
+      </>
+    )
+  }
+  {
+    scene === 'chat' && (
+      <span class="pv-chat">
+        <i class="a-pop" style="--d:0s" />
+        <i class="a-pop pv-me" style="--d:.6s" />
+        <i class="a-pop" style="--d:1.2s" />
+      </span>
+    )
+  }
+  {
+    scene === 'translate' && (
+      <span class="pv-tr">
+        <b class="a-fade">Aa</b>
+        <b class="a-fade-in">文</b>
+      </span>
+    )
+  }
+  {
+    scene === 'code' && (
+      <span class="pv-code">
+        {bars(5).map((i) => (
+          <i style={`--w:${[55, 80, 68, 40, 72][i]}%;--in:${[0, 12, 12, 24, 0][i]}px`} />
+        ))}
+        <b class="pv-hl a-step" />
+      </span>
+    )
+  }
+  {scene === 'default' && <span class="pv-blob a-bob" />}
+</div>
+
+<style>
+  .pv {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 16px;
+    background: var(--cat-soft);
+    --ink: var(--cat);
+    contain: paint;
+  }
+  .pv > *,
+  .pv i,
+  .pv b {
+    position: absolute;
+    display: block;
+  }
+  /* Animations: defined here, paused until the tile is on screen. */
+  .pv * {
+    animation-duration: 2.8s;
+    animation-iteration-count: infinite;
+    animation-timing-function: var(--ease-out);
+    animation-delay: var(--d, 0s);
+    animation-play-state: paused;
+  }
+  :global(.tile[data-play]) .pv * {
+    animation-play-state: running;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pv * {
+      animation: none !important;
+    }
+  }
+  .a-fade { animation-name: fade; }
+  .a-fade-in { animation-name: fade-in; }
+  .a-bob { animation-name: bob; animation-timing-function: ease-in-out; }
+  .a-grow { animation-name: grow; transform-origin: left; }
+  .a-shrink { animation-name: shrink; transform-origin: left; }
+  .a-pop { animation-name: pop; animation-timing-function: var(--ease-spring); }
+  .a-scan { animation-name: scan; animation-timing-function: ease-in-out; }
+  .a-sway { animation-name: sway; animation-timing-function: ease-in-out; animation-duration: 3.6s; }
+  .a-pulse { animation-name: pulse; }
+  .a-tap { animation-name: tap; animation-timing-function: var(--ease-spring); }
+  .a-hit { animation-name: hit; animation-duration: 2.4s; }
+  .a-bar { animation-name: bar; animation-duration: 1.1s; animation-timing-function: ease-in-out; animation-direction: alternate; }
+  .a-ripple { animation-name: ripple; animation-duration: 1.6s; animation-timing-function: ease-out; }
+  .a-ink { animation-name: ink; }
+  .a-step { animation-name: step; animation-timing-function: steps(1, end); animation-duration: 3s; }
+  @keyframes fade { 0%, 35% { opacity: 1 } 50%, 85% { opacity: 0 } 100% { opacity: 1 } }
+  @keyframes fade-in { 0%, 35% { opacity: 0 } 50%, 85% { opacity: 1 } 100% { opacity: 0 } }
+  @keyframes bob { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-6px) } }
+  @keyframes grow { 0% { transform: scaleX(0) } 30%, 85% { transform: scaleX(1) } 100% { transform: scaleX(0); opacity: 0 } }
+  @keyframes shrink { 0%, 30% { transform: scaleX(1); opacity: 1 } 50%, 80% { transform: scaleX(0.15); opacity: 0.3 } 100% { transform: scaleX(1); opacity: 1 } }
+  @keyframes pop { 0%, 10% { transform: scale(0.4); opacity: 0 } 25%, 80% { transform: scale(1); opacity: 1 } 95%, 100% { transform: scale(0.9); opacity: 0 } }
+  @keyframes scan { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(var(--travel, 64px)) } }
+  @keyframes sway { 0%, 100% { transform: translateX(calc(var(--x) * -1)) } 50% { transform: translateX(var(--x)) } }
+  @keyframes pulse { 0%, 20% { transform: scale(0.85); opacity: 0 } 40%, 80% { transform: scale(1); opacity: 1 } 100% { transform: scale(1.06); opacity: 0 } }
+  @keyframes tap { 0%, 10% { transform: translate(14px, 14px) } 30%, 100% { transform: translate(0, 0) } 32% { transform: translate(0, 0) scale(0.8) } 40% { transform: translate(0, 0) scale(1) } }
+  @keyframes hit { 0%, 12% { transform: scale(1.08); opacity: 1 } 25%, 100% { transform: scale(1); opacity: 0.45 } }
+  @keyframes bar { from { transform: scaleY(0.25) } to { transform: scaleY(var(--h, 1)) } }
+  @keyframes ripple { from { transform: scale(0.3); opacity: 0.9 } to { transform: scale(1.6); opacity: 0 } }
+  @keyframes ink { 0%, 30% { opacity: 0.35 } 45%, 85% { opacity: 1 } 100% { opacity: 0.35 } }
+  @keyframes step { 0% { transform: translateY(0) } 25% { transform: translateY(14px) } 50% { transform: translateY(28px) } 75% { transform: translateY(42px) } }
+
+  /* Scene parts */
+  .pv-checker {
+    inset: 0;
+    background-color: var(--checker-b);
+    background-image: linear-gradient(45deg, var(--checker-a) 25%, transparent 25%), linear-gradient(-45deg, var(--checker-a) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, var(--checker-a) 75%), linear-gradient(-45deg, transparent 75%, var(--checker-a) 75%);
+    background-size: 12px 12px;
+    background-position: 0 0, 0 6px, 6px -6px, -6px 0;
+  }
+  .pv-bgfill { inset: 0; background: repeating-linear-gradient(135deg, var(--cat-soft) 0 10px, color-mix(in oklab, var(--cat) 22%, var(--cat-soft)) 10px 20px); }
+  .pv-blob { left: 50%; bottom: -10%; width: min(46%, 9rem); aspect-ratio: 1; translate: -50% 0; border-radius: 48% 52% 40% 60% / 60% 55% 45% 40%; background: var(--ink); }
+  .pv-blob-sm { width: min(38%, 6.5rem); bottom: 14%; }
+  .pv-pixels { inset: 18% 30%; display: grid !important; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+  .pv-pixels i { position: static !important; background: var(--ink); opacity: var(--o); border-radius: 3px; }
+  .pv-smooth { left: 50%; top: 50%; width: 34%; aspect-ratio: 1; margin: -17% 0 0 -17%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, color-mix(in oklab, var(--ink) 40%, white), var(--ink) 70%); }
+  .pv-photo { left: 10%; top: 16%; width: 44%; height: 68%; border-radius: 10px; background: color-mix(in oklab, var(--ink) 18%, var(--surface)); overflow: hidden; }
+  .pv-sun { right: 16%; top: 14%; width: 22%; aspect-ratio: 1; border-radius: 50%; background: var(--ink); opacity: 0.8; }
+  .pv-hill { left: -20%; right: -20%; bottom: -40%; height: 75%; border-radius: 50%; background: var(--ink); }
+  .pv-lines { left: 60%; right: 8%; top: 28%; bottom: 28%; }
+  .pv-lines i { left: 0; height: 7px; width: var(--w); border-radius: 4px; background: var(--ink); opacity: 0.7; }
+  .pv-lines i:nth-child(1) { top: 0 }
+  .pv-lines i:nth-child(2) { top: 40% }
+  .pv-lines i:nth-child(3) { top: 80% }
+  .pv-bubble { right: 10%; top: 18%; min-width: 34px; height: 30px; padding: 0 10px; border-radius: 15px 15px 15px 4px; background: var(--ink); color: var(--cat-soft); font: 700 16px/30px var(--font-display); text-align: center; }
+  .pv-bubble-sm { right: -6px; top: -12px; height: 24px; min-width: 28px; font-size: 14px; line-height: 22px; }
+  .pv-doc { left: 50%; top: 14%; bottom: -8%; width: min(58%, 150px); margin-left: min(-29%, -75px); border-radius: 10px 10px 0 0; background: var(--surface); box-shadow: 0 0 0 1px color-mix(in oklab, var(--ink) 25%, transparent); padding: 14px; --travel: 70px; }
+  .pv-doc > i { left: 14px; height: 6px; width: calc(var(--w) - 28px); border-radius: 3px; background: color-mix(in oklab, var(--ink) 60%, var(--surface)); transform-origin: left; }
+  .pv-doc > i:nth-child(1) { top: 16px } .pv-doc > i:nth-child(2) { top: 30px } .pv-doc > i:nth-child(3) { top: 44px } .pv-doc > i:nth-child(4) { top: 58px } .pv-doc > i:nth-child(5) { top: 72px }
+  .pv-doc > i.a-ink { height: 9px; background: var(--fg); }
+  .pv-scanbar { left: 0; right: 0; top: 8px; height: 3px; background: var(--ink); box-shadow: 0 0 12px var(--ink); }
+  .pv-squiggle { left: 14px; top: 36px; width: 40%; height: 4px; background: repeating-linear-gradient(90deg, var(--danger) 0 4px, transparent 4px 7px); }
+  .pv-check { right: 10px; top: 8px; width: 24px; height: 24px; border-radius: 50%; background: var(--ok); color: var(--surface); font: 700 14px/24px var(--font-sans); text-align: center; }
+  .pv-layer { left: -10%; right: -10%; border-radius: 50% 50% 0 0; }
+  .pv-far { bottom: 30%; height: 50%; background: color-mix(in oklab, var(--ink) 30%, var(--cat-soft)); }
+  .pv-mid { bottom: 10%; height: 45%; left: 20%; background: color-mix(in oklab, var(--ink) 60%, var(--cat-soft)); }
+  .pv-near { bottom: -15%; height: 40%; right: 30%; background: var(--ink); }
+  .pv-ring { left: 50%; bottom: 8%; width: 50%; aspect-ratio: 1; margin-left: -25%; border-radius: 50%; border: 2.5px dashed var(--fg); }
+  .pv-cursor { left: 54%; top: 44%; width: 14px; height: 14px; border-radius: 50%; background: var(--fg); box-shadow: 0 0 0 4px color-mix(in oklab, var(--fg) 25%, transparent); }
+  .pv-noise { inset: 16% auto auto 10%; width: 44%; height: 68%; border-radius: 10px; background: repeating-linear-gradient(35deg, transparent 0 6px, color-mix(in oklab, var(--fg) 40%, transparent) 6px 7px), repeating-linear-gradient(-60deg, transparent 0 9px, color-mix(in oklab, var(--bg) 60%, transparent) 9px 11px); }
+  .pv-grid { inset: 14% 12%; display: grid !important; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .pv-grid i { position: static !important; border-radius: 8px; background: color-mix(in oklab, var(--ink) 55%, var(--cat-soft)); opacity: 0.45; }
+  .pv-room { inset: 0; background: linear-gradient(var(--cat-soft) 60%, color-mix(in oklab, var(--ink) 25%, var(--cat-soft)) 60%); }
+  .pv-person { left: 50%; bottom: -6%; width: 36%; height: 72%; margin-left: -18%; border-radius: 40% 40% 0 0 / 30% 30% 0 0; background: var(--ink); }
+  .pv-person::before { content: ''; position: absolute; left: 50%; top: -38%; width: 56%; aspect-ratio: 1; margin-left: -28%; border-radius: 50%; background: var(--ink); }
+  .pv-mosaic { left: 50%; top: 2%; width: 22%; aspect-ratio: 1; margin-left: -11%; background: conic-gradient(var(--fg) 25%, var(--cat-soft) 0 50%, var(--fg) 0 75%, var(--cat-soft) 0) 0 0 / 50% 50%; border-radius: 6px; }
+  .pv-shape { border-radius: 12px; background: color-mix(in oklab, var(--ink) 55%, var(--cat-soft)); }
+  .pv-shape-a { left: 14%; bottom: 18%; width: 30%; height: 44%; }
+  .pv-shape-b { right: 14%; bottom: 18%; width: 26%; aspect-ratio: 1; border-radius: 50%; }
+  .pv-box { border: 2.5px solid var(--fg); border-radius: 6px; }
+  .pv-box-a { left: 11%; bottom: 14%; width: 36%; height: 52%; }
+  .pv-box-b { right: 11%; bottom: 14%; width: 32%; height: 52%; }
+  .pv-bars { inset: 22% 10%; display: flex !important; align-items: center; justify-content: space-between; }
+  .pv-bars i { position: static !important; width: 5%; height: 100%; border-radius: 4px; background: var(--ink); transform-origin: center; }
+  .pv-bars-two i:nth-child(n + 8) { background: var(--fg); opacity: 0.8; }
+  .pv-bars .pv-gap { background: transparent; box-shadow: inset 0 0 0 2px var(--ink); }
+  .pv-lanes { inset: 14% 10%; display: grid !important; grid-template-rows: repeat(4, 1fr); gap: 5px; }
+  .pv-lane { position: relative !important; display: flex !important; align-items: center; gap: 4%; border-radius: 6px; background: color-mix(in oklab, var(--ink) 12%, transparent); padding: 0 4%; }
+  .pv-lane i { position: static !important; flex: 1; height: 80%; border-radius: 2px; background: var(--ink); opacity: calc(1 - var(--lane) * 0.18); }
+  .pv-ripple { left: 50%; top: 50%; width: 60%; aspect-ratio: 1; margin: -30% 0 0 -30%; border-radius: 50%; border: 3px solid var(--ink); }
+  .pv-dot { left: 50%; top: 50%; width: 18%; aspect-ratio: 1; margin: -9% 0 0 -9%; border-radius: 50%; background: var(--ink); }
+  .pv-chat { inset: 14% 12%; }
+  .pv-chat i { left: 0; height: 24%; width: 58%; border-radius: 12px 12px 12px 4px; background: color-mix(in oklab, var(--ink) 55%, var(--cat-soft)); transform-origin: left bottom; }
+  .pv-chat i:nth-child(1) { top: 0 }
+  .pv-chat i:nth-child(2) { top: 36%; left: auto; right: 0; width: 46%; border-radius: 12px 12px 4px 12px; background: var(--ink); transform-origin: right bottom; }
+  .pv-chat i:nth-child(3) { top: 72%; width: 66% }
+  .pv-tr { inset: 0; }
+  .pv-tr b { left: 50%; top: 50%; transform: translate(-50%, -50%); font: 750 44px/1 var(--font-display); color: var(--ink); }
+  .pv-code { left: 10%; right: 10%; top: 16%; bottom: 16%; border-radius: 10px; background: var(--surface); box-shadow: 0 0 0 1px color-mix(in oklab, var(--ink) 25%, transparent); }
+  .pv-code i { left: calc(12px + var(--in)); height: 6px; width: calc(var(--w) - 24px - var(--in)); border-radius: 3px; background: color-mix(in oklab, var(--ink) 65%, var(--surface)); }
+  .pv-code i:nth-child(1) { top: 12px } .pv-code i:nth-child(2) { top: 26px } .pv-code i:nth-child(3) { top: 40px } .pv-code i:nth-child(4) { top: 54px } .pv-code i:nth-child(5) { top: 68px }
+  .pv-hl { left: 6px; right: 6px; top: 8px; height: 14px; border-radius: 4px; background: color-mix(in oklab, var(--ink) 22%, transparent); }
+</style>

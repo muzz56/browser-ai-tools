@@ -19,7 +19,7 @@ const meta: ToolMeta = {
   description: 'Copy text out of screenshots, scanned pages and photos with an OCR neural network that runs in your browser. Nothing is uploaded.',
   intro:
     'Optical character recognition finds lines of text in your image and reads them with a small LSTM neural network (Tesseract 5, compiled to WebAssembly). Small screenshots are upscaled first so tiny UI text reads cleanly. Everything happens inside this tab.',
-  category: 'image',
+  category: 'docs',
   keywords: ['ocr', 'screenshot to text', 'copy text from image', 'scan', 'tesseract', 'photo to text', 'extract text'],
   icon: 'scan',
   gpu: 'none',
@@ -38,6 +38,7 @@ const meta: ToolMeta = {
     { q: 'Why does this tool not use WebGPU?', a: 'Tesseract is fast enough on the CPU, so it works the same on every device, including phones and older laptops.' },
   ],
   order: 3,
+  preview: 'scan',
 };
 
 export default meta;

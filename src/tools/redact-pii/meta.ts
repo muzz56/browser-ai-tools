@@ -19,7 +19,7 @@ const meta: ToolMeta = {
   description: 'Find and mask names, emails, phone numbers, addresses and card numbers in any text, using AI plus pattern matching in your browser. Nothing is uploaded.',
   intro:
     'Two detectors work together. Pattern rules instantly catch structured data: emails, phone numbers, card numbers (checked with the Luhn algorithm), SSNs and SINs, IBANs (checksum-validated), IP addresses, postal codes and street addresses. A named-entity recognition model then finds the things patterns can\'t: people\'s names, places and organisations. Everything runs in this tab, which is the point: you shouldn\'t have to upload sensitive text to find out what is sensitive in it.',
-  category: 'text',
+  category: 'privacy',
   keywords: ['pii', 'anonymize', 'anonymise', 'redaction', 'gdpr', 'hipaa', 'mask', 'scrub', 'sanitize', 'privacy', 'ner', 'personal data'],
   icon: 'redact',
   gpu: 'optional',
@@ -38,6 +38,7 @@ const meta: ToolMeta = {
     { q: 'Can I use it for GDPR or HIPAA compliance?', a: 'It is a helpful first pass, not a compliance guarantee. Use it to reduce exposure, and keep a human review step for regulated data.' },
   ],
   order: 7,
+  preview: 'redact',
 };
 
 export default meta;

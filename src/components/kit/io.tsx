@@ -46,7 +46,6 @@ export function DropZone({
 
   const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
   const open = () => !disabled && inputRef.current?.click();
-  const corner = 'pointer-events-none absolute size-3 border-fg/50 transition-colors group-hover:border-accent group-focus-visible:border-accent';
 
   return (
     <div
@@ -60,8 +59,8 @@ export function DropZone({
           open();
         }
       }}
-      className={`group relative flex cursor-pointer flex-col items-center justify-center rounded-xl border text-center transition-colors duration-150 focus-visible:border-accent ${
-        over ? 'border-accent bg-accent-soft' : 'border-line bg-surface hover:border-line-strong'
+      className={`drop group relative flex cursor-pointer flex-col items-center justify-center rounded-[24px] border-2 border-dashed text-center transition-colors duration-150 ${
+        over ? 'border-cat bg-cat-soft' : 'border-line-strong bg-surface hover:border-cat'
       } ${compact ? 'gap-1.5 px-4 py-7' : 'min-h-64 gap-2 px-6 py-14 sm:min-h-80'} ${disabled ? 'pointer-events-none opacity-50' : ''}`}
       onDragOver={(e) => {
         e.preventDefault();
@@ -75,27 +74,17 @@ export function DropZone({
         if (f) onFile(f);
       }}
     >
-      {!compact && (
-        <>
-          <span className={`${corner} top-3 left-3 border-t border-l`} aria-hidden />
-          <span className={`${corner} top-3 right-3 border-t border-r`} aria-hidden />
-          <span className={`${corner} bottom-3 left-3 border-b border-l`} aria-hidden />
-          <span className={`${corner} right-3 bottom-3 border-r border-b`} aria-hidden />
-        </>
-      )}
       <span
-        className={`grid place-items-center rounded-lg border transition-colors duration-150 ${compact ? 'size-9' : 'mb-2 size-12'} ${
-          over ? 'border-accent bg-accent-fill text-accent-ink' : 'border-line-strong bg-bg text-fg group-hover:border-fg'
-        }`}
+        className={`drop-icon grid place-items-center rounded-2xl bg-cat-soft text-cat ${compact ? 'size-10' : 'mb-2 size-16'} ${over ? 'is-over' : ''}`}
         aria-hidden
       >
-        <IconUpload width={compact ? 16 : 20} />
+        <IconUpload width={compact ? 18 : 26} />
       </span>
       <p className={`font-display font-semibold tracking-[-0.015em] ${compact ? 'text-base' : 'text-xl'}`}>{over ? 'Release to open' : label}</p>
       <p className="text-sm text-muted">
         or drop it here{!compact && <> · paste with <kbd className="kbd">{isMac ? '⌘' : 'Ctrl'}</kbd> <kbd className="kbd">V</kbd></>}
       </p>
-      {hint && <p className={`font-mono text-xs text-faint ${compact ? '' : 'mt-2'}`}>{hint}</p>}
+      {hint && <p className={`max-w-md text-xs text-faint ${compact ? '' : 'mt-2'}`}>{hint}</p>}
       <input
         ref={inputRef}
         type="file"

@@ -1,4 +1,39 @@
-import { AudioLines, Eraser, EyeOff, ListCollapse, MessageSquare, Scaling, ScanEye, ScanText, type LucideIcon } from 'lucide-react';
+import {
+  AudioLines,
+  Box,
+  Braces,
+  Camera,
+  Captions,
+  Code,
+  Database,
+  Eraser,
+  EyeOff,
+  FileSearch,
+  GitCommitHorizontal,
+  Images,
+  Languages,
+  MapPinOff,
+  ListCollapse,
+  Mail,
+  MessageSquare,
+  Mic,
+  MousePointerClick,
+  Music,
+  Regex,
+  ScanEye,
+  ScanFace,
+  ScanSearch,
+  ScanText,
+  Scaling,
+  Scissors,
+  SpellCheck,
+  Sparkles,
+  Speech,
+  Users,
+  Wand2,
+  Waves,
+  type LucideIcon,
+} from 'lucide-react';
 
 const GLYPHS: Record<string, LucideIcon> = {
   cutout: Eraser,
@@ -9,10 +44,36 @@ const GLYPHS: Record<string, LucideIcon> = {
   chat: MessageSquare,
   redact: EyeOff,
   upscale: Scaling,
+  tone: Wand2,
+  spell: SpellCheck,
+  reply: Mail,
+  code: Code,
+  regex: Regex,
+  sql: Database,
+  commit: GitCommitHorizontal,
+  json: Braces,
+  depth: Box,
+  segment: MousePointerClick,
+  restore: Sparkles,
+  ask: ScanSearch,
+  search: Images,
+  camera: Camera,
+  detect: ScanSearch,
+  faces: ScanFace,
+  speak: Speech,
+  diarize: Users,
+  stems: Music,
+  sound: Waves,
+  trim: Scissors,
+  mic: Mic,
+  translate: Languages,
+  pdf: FileSearch,
+  subtitles: Captions,
+  metadata: MapPinOff,
 };
 
 /** A tool's icon from the shared Lucide family. Rendered to static SVG on Astro pages. */
 export default function ToolGlyph({ name, size = 20 }: { name: string; size?: number }) {
-  const I = GLYPHS[name] ?? ListCollapse;
-  return <I size={size} strokeWidth={1.6} absoluteStrokeWidth aria-hidden="true" />;
+  const I = GLYPHS[name] ?? Sparkles;
+  return <I size={size} strokeWidth={2} absoluteStrokeWidth aria-hidden="true" />;
 }

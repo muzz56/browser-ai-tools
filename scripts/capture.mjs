@@ -62,57 +62,55 @@ async function og() {
   const page = await browser.newPage();
   await page.setViewport({ width: 1200, height: 630, deviceScaleFactor: 1 });
   await page.goto(BASE, { waitUntil: 'networkidle0' });
+  await page.evaluate(() => (document.documentElement.dataset.theme = 'dark'));
   const tools = await page.evaluate(() =>
-    [...document.querySelectorAll('#tool-grid > li')].map((li, i) => {
-      const q = (k) => li.querySelector(`[data-og="${k}"]`)?.textContent.trim() ?? '';
+    [...document.querySelectorAll('#tool-grid > li')].map((li) => {
+      const a = li.querySelector('a.tile');
+      const cs = getComputedStyle(a);
       return {
-        slug: li.querySelector('a').getAttribute('href').split('/').filter(Boolean).pop(),
-        no: String(i + 1).padStart(2, '0'),
-        name: li.querySelector('h3').textContent.trim(),
-        desc: q('blurb'),
-        cat: q('cat'),
-        size: q('size'),
-        hw: q('hw'),
-        icon: li.querySelector('[data-og="icon"] svg').outerHTML,
+        slug: a.getAttribute('href').split('/').filter(Boolean).pop(),
+        name: li.querySelector('.tile-name').textContent.trim(),
+        desc: li.querySelector('.tile-blurb').textContent.trim(),
+        cat: document.querySelector(`button.cat-btn[data-cat="${li.dataset.cat}"]`)?.textContent.replace(/\d+\s*$/, '').trim() ?? li.dataset.cat,
+        size: li.querySelector('.tile-meta span')?.textContent.trim() ?? '',
+        color: cs.getPropertyValue('--cat').trim(),
+        soft: cs.getPropertyValue('--cat-soft').trim(),
+        icon: li.querySelector('.tile-icon svg').outerHTML,
       };
     }),
   );
   const home = {
     slug: '',
-    no: '',
-    name: 'AI tools that <span style="color:#7c9bff">never upload</span> your files.',
-    desc: 'Background removal, transcription, OCR, alt text, summaries, private chat and more. Models download once and run on your device.',
-    cat: `${tools.length} tools`,
+    name: 'AI tools that <span style="color:#ff9a5f">never upload</span> your files.',
+    desc: `${tools.length} free tools: cut-outs, 3D photos, voices, translation, chat with PDFs and more. Models download once and run on your device.`,
+    cat: 'On-device AI',
     size: 'Free',
-    hw: 'GPU or CPU',
+    color: '#ff9a5f',
+    soft: '#33221a',
     icon: '',
   };
-  const mark = (s) =>
-    `<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path fill="#f1f3f6" fill-rule="evenodd" d="M4 2h16a2 2 0 0 1 2 2v18h-6.5v-6.5a3.5 3.5 0 0 0-7 0V22H2V4a2 2 0 0 1 2-2Z"/><rect x="10.25" y="17.25" width="3.5" height="3.5" rx=".6" fill="#2f5bff"/></svg>`;
+  const mark = `<svg width="44" height="44" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#27211c"/><g transform="translate(2.4 2.4) scale(0.8)"><path fill="#f8f1e9" fill-rule="evenodd" d="M7 2h10a5 5 0 0 1 5 5v15h-6v-5.5a4 4 0 0 0-8 0V22H2V7a5 5 0 0 1 5-5Z"/><path fill="#ff7a3d" d="M12 13.2c1.9 1.5 2.6 3 2.6 4.6a2.6 2.6 0 0 1-5.2 0c0-.9.4-1.7 1-2.3.1.9.6 1.4 1.1 1.4.2-1.1.1-2.4.5-3.7Z"/></g></svg>`;
   for (const c of [home, ...tools]) {
     await page.evaluate(
       (card, logo) => {
-        document.documentElement.dataset.theme = 'dark';
-        const fact = (k, v, ok) =>
-          `<div><div style="font:500 15px 'JetBrains Mono Variable',monospace;letter-spacing:.12em;text-transform:uppercase;color:#7e8694">${k}</div><div style="margin-top:6px;font:500 24px 'JetBrains Mono Variable',monospace;color:${ok ? '#4fd18b' : '#f1f3f6'}">${v}</div></div>`;
+        const pill = (t, bg, fg) => `<span style="display:inline-flex;align-items:center;padding:10px 20px;border-radius:999px;background:${bg};color:${fg};font:600 22px 'Inter Variable',sans-serif">${t}</span>`;
         document.body.innerHTML = `
-        <div style="width:1200px;height:630px;box-sizing:border-box;padding:64px 72px 56px;display:flex;flex-direction:column;background:#0a0b0d;color:#f1f3f6;font-family:'Inter Variable',sans-serif">
-          <div style="display:flex;align-items:center;justify-content:space-between">
-            <div style="display:flex;align-items:center;gap:14px;font:600 30px 'Schibsted Grotesk Variable',sans-serif;letter-spacing:-.02em">${logo}Hearthbench</div>
-            <div style="font:500 16px 'JetBrains Mono Variable',monospace;letter-spacing:.12em;text-transform:uppercase;color:#7e8694">${card.no ? `Tool ${card.no} / ${card.cat}` : 'On-device AI tools'}</div>
+        <div style="width:1200px;height:630px;box-sizing:border-box;padding:56px 64px;display:flex;flex-direction:column;background:#14110e;color:#f8f1e9;font-family:'Inter Variable',sans-serif;position:relative;overflow:hidden">
+          <div style="position:absolute;right:-120px;top:-120px;width:520px;height:520px;border-radius:50%;background:${card.soft}"></div>
+          <div style="position:absolute;right:80px;top:150px;width:220px;height:220px;border-radius:64px;background:${card.color};opacity:.9;transform:rotate(-8deg)"></div>
+          <div style="position:relative;display:flex;align-items:center;gap:14px;font:700 30px 'Bricolage Grotesque Variable',sans-serif;letter-spacing:-.02em">${logo}Hearthbench</div>
+          <div style="position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;max-width:${card.slug ? 760 : 900}px">
+            ${card.icon ? `<div style="width:76px;height:76px;border-radius:22px;background:${card.soft};display:grid;place-items:center;margin-bottom:26px;color:${card.color}"><div style="transform:scale(2)">${card.icon}</div></div>` : ''}
+            <div style="font:750 ${card.slug ? 78 : 84}px/1.02 'Bricolage Grotesque Variable',sans-serif;letter-spacing:-.035em">${card.name}</div>
+            <div style="margin-top:22px;font-size:28px;line-height:1.35;color:#c7baad">${card.desc}</div>
           </div>
-          <div style="flex:1;display:flex;flex-direction:column;justify-content:center">
-            ${card.icon ? `<div style="width:64px;height:64px;border:1.5px solid #353a44;border-radius:12px;display:grid;place-items:center;margin-bottom:28px;color:#f1f3f6"><div style="transform:scale(1.6)">${card.icon}</div></div>` : ''}
-            <div style="font:600 ${card.slug ? 80 : 86}px/1 'Schibsted Grotesk Variable',sans-serif;letter-spacing:-.04em;max-width:1040px">${card.name}</div>
-            <div style="margin-top:22px;font-size:29px;line-height:1.35;color:#a6adb9;max-width:960px">${card.desc}</div>
-          </div>
-          <div style="display:flex;gap:64px;border-top:1.5px solid #f1f3f6;padding-top:20px">
-            ${fact('Uploads', '0 bytes', true)}${fact('Runs on', 'Your device')}${fact(card.slug ? 'Model' : 'Cost', card.size)}${fact('Hardware', card.hw)}
+          <div style="position:relative;display:flex;gap:12px">
+            ${pill('Runs on your device', '#142a1d', '#5fdc98')}${pill('0 bytes uploaded', '#27211c', '#f8f1e9')}${pill(card.cat, card.soft, card.color)}${card.size ? pill(card.size, '#27211c', '#c7baad') : ''}
           </div>
         </div>`;
       },
       c,
-      mark(40),
+      mark,
     );
     await page.evaluate(() => document.fonts.ready);
     await sleep(200);

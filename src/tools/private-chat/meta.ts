@@ -63,7 +63,7 @@ const meta: ToolMeta = {
   description: 'Chat with an open-source language model running entirely in your browser on WebGPU. Your messages never leave this device: no account, no logs.',
   intro:
     'WebLLM compiles open models such as Qwen3 and Phi-4 mini to WebGPU shaders, so the whole conversation runs on your own graphics card. There is no server to send your messages to, no account and no chat history kept anywhere but this tab.',
-  category: 'chat',
+  category: 'writing',
   keywords: ['chatgpt alternative', 'local llm', 'offline ai', 'webllm', 'qwen', 'phi', 'private assistant', 'no logs'],
   icon: 'chat',
   gpu: 'required',
@@ -82,6 +82,8 @@ const meta: ToolMeta = {
     { q: 'What do the licences allow?', a: 'Qwen3 and SmolLM2 are Apache-2.0 and Phi-4 mini is MIT, all of which allow commercial use.' },
   ],
   order: 6,
+  tile: 'wide',
+  preview: 'chat',
 };
 
 export default meta;

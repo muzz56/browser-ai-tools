@@ -10,9 +10,12 @@ const libraries = [
   { name: 'WebLLM', by: 'MLC AI', license: 'Apache-2.0', href: 'https://github.com/mlc-ai/web-llm' },
   { name: 'tesseract.js', by: 'Naptha & contributors', license: 'Apache-2.0', href: 'https://github.com/naptha/tesseract.js' },
   { name: 'PDF.js', by: 'Mozilla', license: 'Apache-2.0', href: 'https://github.com/mozilla/pdf.js' },
+  { name: 'MediaPipe Tasks Vision', by: 'Google', license: 'Apache-2.0', href: 'https://github.com/google-ai-edge/mediapipe' },
+  { name: 'kokoro-js', by: 'hexgrad & Xenova', license: 'Apache-2.0', href: 'https://github.com/hexgrad/kokoro' },
+  { name: 'phonemizer (built on eSpeak NG, GPL-3.0)', by: 'Xenova', license: 'Apache-2.0', href: 'https://github.com/xenova/phonemizer.js' },
   { name: 'Astro, React, Tailwind CSS', by: 'their contributors', license: 'MIT', href: 'https://astro.build' },
   { name: 'Lucide icons', by: 'Lucide contributors', license: 'ISC', href: 'https://lucide.dev' },
-  { name: 'Schibsted Grotesk, Inter, JetBrains Mono', by: 'Schibsted, Rasmus Andersson, JetBrains', license: 'SIL OFL 1.1', href: 'https://fontsource.org' },
+  { name: 'Bricolage Grotesque, Inter, JetBrains Mono', by: 'Mathieu Triay, Rasmus Andersson, JetBrains', license: 'SIL OFL 1.1', href: 'https://fontsource.org' },
 ];
 const gpuTools = tools.filter((t) => t.gpu === 'required').map((t) => t.name);
 ---
@@ -96,7 +99,7 @@ const gpuTools = tools.filter((t) => t.gpu === 'required').map((t) => t.name);
                   </td>
                   <td class="py-3 pr-4 text-muted">{m.tools.join(', ')}</td>
                   <td class="py-3 pr-4 font-mono text-xs text-muted">{m.license}</td>
-                  <td class="py-3 text-right font-mono text-xs text-muted tabular-nums">{formatMB(m.sizeMB)}</td>
+                  <td class="py-3 text-right font-mono text-xs text-muted tabular-nums">{m.sizeMB ? formatMB(m.sizeMB) : "Built in"}</td>
                 </tr>
               ))
             }

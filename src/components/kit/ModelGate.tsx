@@ -3,7 +3,7 @@ import type { GpuNeed, ModelInfo } from '../../tools/types';
 import type { DownloadProgress, ModelStatus } from '../../lib/useModelWorker';
 import { getCapabilities, type Capabilities } from '../../lib/capabilities';
 import { formatBytes } from '../../lib/model-cache';
-import { IconCheck, IconChip, IconDownload, IconWarn, IconX } from './icons';
+import { IconCheck, IconChip, IconDownload, IconModel, IconShield, IconWarn, IconX } from './icons';
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -114,8 +114,8 @@ export function ModelGate(p: ModelGateProps) {
 
   if (p.status === 'ready') {
     return (
-      <div className="rise flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm" aria-live="polite">
-        <span className="inline-flex items-center gap-1.5 font-medium text-ok">
+      <div className="rise flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-2xl bg-ok-soft px-3.5 py-2 text-sm" aria-live="polite">
+        <span className="inline-flex items-center gap-1.5 font-semibold text-ok">
           <IconCheck width={16} /> Model ready
         </span>
         <span className="inline-flex items-center gap-1.5 text-muted">
@@ -179,16 +179,33 @@ export function ModelGate(p: ModelGateProps) {
     );
   }
 
+  const authors = [...new Set(p.models.map((m) => m.author.split(' (')[0]))].join(', ');
   return (
     <div className="card p-4 sm:p-5">
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-cat-soft text-cat" aria-hidden>
+          <IconModel width={20} />
+        </span>
+        <div className="min-w-[10rem] flex-1">
+          <p className="font-semibold leading-snug">{p.models.map((m) => m.name).join(' + ')}</p>
+          <p className="text-xs text-muted">{authors}</p>
+        </div>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-ok-soft px-2.5 py-1 text-xs font-semibold text-ok">
+          <IconShield width={14} /> Runs on your device
+        </span>
+      </div>
       {p.picker}
       {gpuMissing ? (
-        <div className="flex gap-3 rounded-lg border border-warn/30 bg-warn-soft p-3 text-sm" role="alert">
-          <IconWarn width={18} className="mt-0.5 shrink-0 text-warn" />
+        <div className="flex flex-col items-center gap-3 rounded-2xl bg-surface-2 px-4 py-6 text-center sm:flex-row sm:text-left" role="alert">
+          <SleepyChip />
           <div>
-            <p className="font-semibold">This tool needs WebGPU, which this browser doesn't offer.</p>
-            <p className="mt-1 text-muted">
-              Try a recent desktop Chrome or Edge (version 113 or newer), or Safari 26. Every other tool on this site works without WebGPU.
+            <p className="text-lg font-bold">This one needs WebGPU, and your browser is napping on it.</p>
+            <p className="mt-1 max-w-xl text-sm text-muted">
+              Open this page in a recent desktop Chrome or Edge (113+), or Safari 26, to wake the GPU up. Most other tools here run fine on the CPU,{' '}
+              <a className="font-medium text-fg underline underline-offset-2" href={BASE}>
+                so pick another
+              </a>{' '}
+              meanwhile.
             </p>
           </div>
         </div>
@@ -230,26 +247,55 @@ export function ModelGate(p: ModelGateProps) {
         </p>
       )}
       {mobileHeavy && !p.cached && !gpuMissing && (
-        <p className="mt-3 flex gap-2 rounded-lg border border-warn/30 bg-warn-soft p-3 text-xs text-muted">
-          <IconWarn width={16} className="shrink-0 text-warn" />
-          <span>
-            You're on a phone or tablet. {fmtMB(totalMB)} is a large download and needs a lot of memory, so Wi-Fi and a desktop browser
-            work best.
-          </span>
-        </p>
+        <div className="mt-3 flex items-center gap-3 rounded-2xl bg-warn-soft p-3 text-sm">
+          <BigParcel />
+          <p className="text-muted">
+            <span className="font-semibold text-fg">That's a hefty parcel: {fmtMB(totalMB)}.</span> On a phone it needs Wi-Fi and plenty of free memory. A laptop handles it
+            more comfortably.
+          </p>
+        </div>
       )}
       {caps && !caps.webgpu && p.gpu === 'optional' && (
         <p className="mt-3 text-xs text-faint">No WebGPU in this browser, so this runs on the CPU with WebAssembly. Same results, just slower.</p>
       )}
       {p.error && (
-        <div className="mt-3 flex gap-2 rounded-lg border border-danger/30 bg-danger-soft p-3 text-sm" role="alert">
+        <div className="mt-3 flex gap-2 rounded-2xl bg-danger-soft p-3 text-sm" role="alert">
           <IconWarn width={16} className="mt-0.5 shrink-0 text-danger" />
           <div>
-            <p className="font-medium text-fg">The {noun} couldn't load.</p>
+            <p className="font-semibold text-fg">Oops, the {noun} tripped on the way in.</p>
             <p className="mt-0.5 text-muted">{p.error} Check your connection and try again.</p>
           </div>
         </div>
       )}
     </div>
+  );
+}
+
+/** Friendly illustrations for the empty states (decorative). */
+function SleepyChip() {
+  return (
+    <svg width="88" height="72" viewBox="0 0 88 72" fill="none" aria-hidden className="shrink-0">
+      <rect x="14" y="16" width="44" height="44" rx="12" fill="var(--cat-soft)" stroke="var(--cat)" strokeWidth="2.5" />
+      {[24, 34, 44].map((x) => (
+        <g key={x} stroke="var(--cat)" strokeWidth="2.5" strokeLinecap="round">
+          <path d={`M${x} 16v-6`} />
+          <path d={`M${x} 60v6`} />
+        </g>
+      ))}
+      <path d="M26 38q4 3 8 0M40 38q4 3 8 0" stroke="var(--fg)" strokeWidth="2.5" strokeLinecap="round" />
+      <path d="M33 48q3 2 6 0" stroke="var(--fg)" strokeWidth="2.5" strokeLinecap="round" />
+      <text x="62" y="22" fill="var(--muted)" fontSize="13" fontWeight="700">z</text>
+      <text x="70" y="12" fill="var(--faint)" fontSize="10" fontWeight="700">z</text>
+    </svg>
+  );
+}
+
+function BigParcel() {
+  return (
+    <svg width="44" height="44" viewBox="0 0 44 44" fill="none" aria-hidden className="shrink-0">
+      <path d="M6 14 22 6l16 8v18l-16 8-16-8z" fill="var(--surface)" stroke="var(--warn)" strokeWidth="2.5" strokeLinejoin="round" />
+      <path d="M6 14l16 8 16-8M22 22v18" stroke="var(--warn)" strokeWidth="2.5" strokeLinejoin="round" />
+      <path d="M14 10l16 8" stroke="var(--warn)" strokeWidth="2.5" />
+    </svg>
   );
 }
