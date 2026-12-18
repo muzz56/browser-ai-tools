@@ -54,6 +54,8 @@ export function useModelWorker({ create, repos, device: forcedDevice, options }:
   const [cached, setCached] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
 
+  /** Set once the app has handed us input (via ensure), so a reload would lose it. */
+  const inputWaiting = useRef(false);
   const statusRef = useRef<ModelStatus>('idle');
   statusRef.current = status;
   const cachedRef = useRef<boolean | null>(null);
@@ -139,6 +141,22 @@ export function useModelWorker({ create, repos, device: forcedDevice, options }:
     // ?device=wasm forces the CPU path (handy for debugging GPU driver issues).
     const urlDevice = new URLSearchParams(location.search).get('device');
     const dev: Device = forcedDevice ?? (urlDevice === 'wasm' ? 'wasm' : caps.webgpu ? 'webgpu' : 'wasm');
+    // The CPU path is several times faster with threads, which need cross-origin isolation. A page
+    // opened directly isn't isolated until the service worker controls it, so reload once here,
+    // where the wait is expected, and resume the download. Pages reached by navigating within the
+    // site are already isolated, and we never reload while the user's input is waiting.
+    if (
+      dev === 'wasm' &&
+      !self.crossOriginIsolated &&
+      navigator.serviceWorker?.controller &&
+      !inputWaiting.current &&
+      !sessionStorage.getItem('hb-coi-reload')
+    ) {
+      sessionStorage.setItem('hb-coi-reload', '1');
+      sessionStorage.setItem('hb-resume', location.pathname);
+      location.reload();
+      return new Promise<void>(() => {});
+    }
     const w = workerRef.current ?? spawn();
     const msg: ToWorker = { type: 'load', device: dev, options };
     w.postMessage(msg);
@@ -187,6 +205,7 @@ export function useModelWorker({ create, repos, device: forcedDevice, options }:
    * Returns false when the user still has to press the download button.
    */
   const ensure = useCallback(async () => {
+    inputWaiting.current = true;
     if (statusRef.current === 'ready') return true;
     if (statusRef.current === 'loading' || cachedRef.current) {
       if (statusRef.current !== 'loading') await load();
@@ -197,6 +216,14 @@ export function useModelWorker({ create, repos, device: forcedDevice, options }:
   }, [load]);
 
   useEffect(() => () => workerRef.current?.terminate(), []);
+
+  // Resume a download that was interrupted by the one-time isolation reload above.
+  useEffect(() => {
+    if (sessionStorage.getItem('hb-resume') !== location.pathname) return;
+    sessionStorage.removeItem('hb-resume');
+    void load().catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return { status, progress, device, info, error, cached, busy, load, ensure, cancelLoad, cancelRun, run };
 }

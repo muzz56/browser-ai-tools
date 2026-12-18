@@ -12,7 +12,20 @@ import ModelManager from '../components/ModelManager';
       Delete them whenever you like; a tool simply asks to download again next time.
     </p>
     <div class="mt-8">
-      <ModelManager client:only="react" />
+      <ModelManager client:only="react">
+        <div slot="fallback" class="space-y-4" aria-busy="true" aria-label="Loading your downloaded models">
+          <div class="card flex flex-wrap items-center gap-4 p-5">
+            <div class="min-w-0 flex-1 basis-64">
+              <p class="font-mono text-3xl font-medium tracking-tight">…</p>
+              <p class="text-sm text-muted">of AI models stored by this site in your browser</p>
+              <p class="text-xs text-faint">&nbsp;</p>
+            </div>
+            <div class="h-11 w-[106px] rounded-lg bg-surface-2 sm:h-10"></div>
+            <div class="h-11 w-[110px] rounded-lg bg-surface-2 sm:h-10"></div>
+          </div>
+          <div class="shimmer min-h-[270px] rounded-xl border border-line bg-surface min-[375px]:min-h-[222px] sm:min-h-[198px]"></div>
+        </div>
+      </ModelManager>
     </div>
   </div>
 </Base>

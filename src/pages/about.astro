@@ -91,7 +91,7 @@ const gpuTools = tools.filter((t) => t.gpu === 'required').map((t) => t.name);
               models.map((m) => (
                 <tr>
                   <td class="py-3 pr-4">
-                    <a href={m.licenseUrl} rel="noopener" class="font-medium underline decoration-line-strong underline-offset-4 hover:text-accent hover:decoration-accent">{m.name}</a>
+                    <a href={m.licenseUrl} rel="noopener" class="tap font-medium underline decoration-line-strong underline-offset-4 hover:text-accent hover:decoration-accent">{m.name}</a>
                     <span class="block text-xs text-faint">{m.author}</span>
                   </td>
                   <td class="py-3 pr-4 text-muted">{m.tools.join(', ')}</td>

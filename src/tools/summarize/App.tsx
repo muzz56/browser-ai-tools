@@ -126,7 +126,7 @@ export default function App() {
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <div className="flex rounded-xl border border-line p-0.5" role="radiogroup" aria-label="Summary style">
               {STYLES.map((s) => (
-                <button key={s.key} type="button" role="radio" aria-checked={style === s.key} onClick={() => setStyle(s.key)} className={`rounded-lg px-3 py-1 text-sm font-medium ${style === s.key ? 'bg-surface-2 text-fg' : 'text-muted'}`}>
+                <button key={s.key} type="button" role="radio" aria-checked={style === s.key} onClick={() => setStyle(s.key)} className={`min-h-11 rounded-lg px-3 py-1 text-sm font-medium sm:min-h-0 ${style === s.key ? 'bg-surface-2 text-fg' : 'text-muted'}`}>
                   {s.label}
                 </button>
               ))}

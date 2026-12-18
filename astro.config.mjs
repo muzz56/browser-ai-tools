@@ -13,6 +13,8 @@ export default defineConfig({
   site,
   base,
   trailingSlash: 'always',
+  // Inline the (small, gzipped ~13 KB) stylesheet so first paint doesn't wait on a second request.
+  build: { inlineStylesheets: 'always' },
   integrations: [react(), sitemap({ filter: (page) => !page.includes('/404') })],
   vite: {
     plugins: [tailwindcss()],

@@ -10,6 +10,9 @@ function describe(repo: string) {
   return m ? { name: m.name, tools: m.tools.join(', '), license: m.license } : null;
 }
 
+/** Height of the empty state; the loading placeholders use it too. Keep in step with models.astro. */
+const EMPTY_H = 'min-h-[270px] min-[375px]:min-h-[222px] sm:min-h-[198px]';
+
 export default function ModelManager() {
   const [items, setItems] = useState<CachedModel[] | null>(null);
   const [tess, setTess] = useState<TessEntry[]>([]);
@@ -42,12 +45,11 @@ export default function ModelManager() {
   return (
     <div className="space-y-4">
       <div className="card flex flex-wrap items-center gap-4 p-5">
-        <div className="mr-auto">
-          <p className="font-mono text-3xl font-medium tracking-tight tabular-nums">{items === null ? "…" : formatBytes(total)}</p>
-          <p className="text-sm text-muted">
-            of AI models stored by this site in your browser
-            {est.quota ? ` · ${formatBytes(est.usage)} used of ${formatBytes(est.quota)} available to this site` : ''}
-          </p>
+        {/* Fixed shape (also copied by the page's fallback) so nothing moves when the numbers arrive. */}
+        <div className="min-w-0 flex-1 basis-64">
+          <p className="font-mono text-3xl font-medium tracking-tight tabular-nums">{items === null ? '…' : formatBytes(total)}</p>
+          <p className="text-sm text-muted">of AI models stored by this site in your browser</p>
+          <p className="truncate text-xs text-faint">{est.quota ? `${formatBytes(est.usage)} used of ${formatBytes(est.quota)} available to this site` : '\u00a0'}</p>
         </div>
         <button type="button" className="btn-quiet" onClick={() => void refresh()}>
           <IconRefresh /> Refresh
@@ -78,11 +80,13 @@ export default function ModelManager() {
         </div>
       )}
 
+      {items === null && <div className={`shimmer rounded-xl border border-line bg-surface ${EMPTY_H}`} aria-hidden />}
+
       {empty && (
-        <div className="card p-8 text-center text-muted">
+        <div className={`card flex flex-col items-center justify-center p-8 text-center text-muted ${EMPTY_H}`}>
           <p className="font-display text-xl tracking-[-0.015em] text-fg">No models on this device yet.</p>
           <p className="mx-auto mt-1 max-w-md text-sm">When you use a tool, its model is cached here so it loads instantly next time. You can delete it whenever you like.</p>
-          <a href={import.meta.env.BASE_URL} className="btn-primary mt-5">Browse the tools</a>
+          <a href={import.meta.env.BASE_URL} className="btn-primary mt-5 self-center">Browse the tools</a>
         </div>
       )}
 

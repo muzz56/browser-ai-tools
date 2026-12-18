@@ -22,7 +22,8 @@ function fmtMB(mb: number) {
 function fmtEta(s: number) {
   if (!isFinite(s) || s <= 0) return '';
   if (s < 60) return `${Math.max(1, Math.round(s))} s left`;
-  return `${Math.round(s / 60)} min left`;
+  if (s < 90 * 60) return `${Math.round(s / 60)} min left`;
+  return ''; // a guess this long (usually a stalled start) is noise, not information
 }
 
 /** A thin, square-ended bar. `null` means "working, size unknown". */
@@ -40,7 +41,7 @@ export function ProgressBar({ value, label }: { value: number | null; label: str
       {pct == null ? (
         <div className="shimmer absolute inset-0" />
       ) : (
-        <div className="h-full bg-accent-fill transition-[width] duration-200 ease-out" style={{ width: `${pct}%` }} />
+        <div className="h-full origin-left bg-accent-fill transition-transform duration-200 ease-out" style={{ transform: `scaleX(${pct / 100})` }} />
       )}
     </div>
   );
@@ -62,7 +63,7 @@ function useSpeed(loaded: number, active: boolean) {
     while (list.length > 2 && now - list[0].t > 2500) list.shift();
     const first = list[0];
     const dt = (now - first.t) / 1000;
-    if (dt > 0.4) setSpeed(Math.max(0, (loaded - first.b) / dt));
+    if (dt > 1.5) setSpeed(Math.max(0, (loaded - first.b) / dt));
   }, [loaded, active]);
   return speed;
 }

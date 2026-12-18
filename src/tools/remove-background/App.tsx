@@ -192,13 +192,13 @@ function Remover({ modelKey, onModel }: { modelKey: ModelKey; onModel: (k: Model
                   aria-pressed={fill === f.key}
                   onClick={() => setFill(f.key)}
                   disabled={!cutout}
-                  className={`grid size-9 place-items-center rounded-md transition disabled:opacity-40 ${fill === f.key ? 'ring-2 ring-accent' : 'hover:bg-surface-2'}`}
+                  className={`grid size-11 place-items-center rounded-md transition disabled:opacity-40 sm:size-9 ${fill === f.key ? 'ring-2 ring-accent' : 'hover:bg-surface-2'}`}
                 >
                   <span className={`size-6 rounded-[4px] border border-line-strong ${f.key === 'none' ? 'checker' : ''}`} style={f.key === 'none' ? undefined : { background: f.key }} />
                 </button>
               ))}
               <label
-                className={`relative grid size-9 cursor-pointer place-items-center rounded-md transition ${fill.startsWith('#') && !FILLS.some((f) => f.key === fill) ? 'ring-2 ring-accent' : 'hover:bg-surface-2'} ${!cutout ? 'pointer-events-none opacity-40' : ''}`}
+                className={`relative grid size-11 cursor-pointer place-items-center rounded-md transition sm:size-9 ${fill.startsWith('#') && !FILLS.some((f) => f.key === fill) ? 'ring-2 ring-accent' : 'hover:bg-surface-2'} ${!cutout ? 'pointer-events-none opacity-40' : ''}`}
                 title="Custom colour"
               >
                 <span

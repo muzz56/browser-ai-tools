@@ -3,6 +3,33 @@
 @import '@fontsource-variable/inter';
 @import '@fontsource-variable/jetbrains-mono';
 
+/* Local fallbacks scaled to the web fonts' widths (regular and bold separately), so text doesn't
+   re-wrap and shift the page when the web fonts swap in. */
+@font-face {
+  font-family: 'Schibsted Fallback';
+  src: local('Arial'), local('ArialMT'), local('Roboto');
+  font-weight: 100 549;
+  size-adjust: 105%;
+}
+@font-face {
+  font-family: 'Schibsted Fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Roboto Bold');
+  font-weight: 550 900;
+  size-adjust: 100.3%;
+}
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial'), local('ArialMT'), local('Roboto');
+  font-weight: 100 549;
+  size-adjust: 107.6%;
+}
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Roboto Bold');
+  font-weight: 550 900;
+  size-adjust: 102.1%;
+}
+
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 /*
@@ -83,8 +110,8 @@
   --color-warn-soft: var(--warn-soft);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
-  --font-display: 'Schibsted Grotesk Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Schibsted Grotesk Variable', 'Schibsted Fallback', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter Variable', 'Inter Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -130,15 +157,6 @@
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
-  a,
-  button,
-  input,
-  select,
-  textarea,
-  summary {
-    transition-timing-function: var(--ease-out);
-    transition-duration: 150ms;
-  }
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -152,7 +170,7 @@
 }
 
 @utility btn {
-  @apply inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold whitespace-nowrap transition
+  @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold whitespace-nowrap transition sm:min-h-10
     select-none active:translate-y-px disabled:cursor-not-allowed disabled:opacity-45 disabled:active:translate-y-0;
 }
 @utility btn-primary {
@@ -172,11 +190,22 @@
 @utility card {
   @apply rounded-xl border border-line bg-surface;
 }
+/* Bigger touch area for small standalone links, without moving anything. */
+@utility tap {
+  position: relative;
+  &::after {
+    content: '';
+    position: absolute;
+    /* at least 44px tall, centred on the link */
+    inset: min(0px, calc(50% - 22px)) -4px;
+  }
+}
 @utility chip {
   @apply inline-flex items-center gap-1.5 rounded-md border border-line px-2 py-0.5 text-xs font-medium text-muted;
 }
 @utility field {
-  @apply w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-fg transition placeholder:text-faint hover:border-line-strong focus:border-accent focus:ring-3 focus:ring-accent/15 focus:outline-none;
+  /* 16px text on phones so iOS doesn't zoom in on focus; 44px tall for touch. */
+  @apply min-h-11 w-full rounded-lg border border-line bg-surface px-3 py-2 text-base text-fg sm:min-h-0 sm:text-sm transition placeholder:text-faint hover:border-line-strong focus:border-accent focus:ring-3 focus:ring-accent/15 focus:outline-none;
 }
 @utility label {
   @apply mb-1.5 block font-mono text-[11px] font-medium tracking-[0.08em] text-faint uppercase;
@@ -202,19 +231,34 @@
     -8px 0;
 }
 
-/* Loading skeletons only: the sweep says "working", so it stops under reduced motion. */
+/*
+ * Loading skeletons only: a highlight sweeps across while something loads.
+ * It animates transform (compositor only), and stops under reduced motion.
+ */
 @keyframes shimmer {
   from {
-    background-position: -200% 0;
+    transform: translateX(-100%);
   }
   to {
-    background-position: 200% 0;
+    transform: translateX(100%);
   }
 }
-.shimmer {
-  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--fg) 7%, transparent), transparent);
-  background-size: 200% 100%;
-  animation: shimmer 1.4s linear infinite;
+/* In the components layer so utilities such as `absolute` still win. */
+@layer components {
+  .shimmer {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .shimmer::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--fg) 7%, transparent), transparent);
+    transform: translateX(-100%);
+    animation: shimmer 1.4s linear infinite;
+    pointer-events: none;
+  }
 }
 
 @keyframes rise {

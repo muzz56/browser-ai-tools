@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 /**
  * Before/after comparison. "after" fills the frame; "before" sits on top, clipped to the left of the split.
@@ -24,11 +24,20 @@ export function Compare({
   const [split, setSplit] = useState(50);
   const [dragging, setDragging] = useState(false);
   const frame = useRef<HTMLDivElement>(null);
+  const raf = useRef(0);
+  const lastX = useRef(0);
+  useEffect(() => () => cancelAnimationFrame(raf.current), []);
 
+  // Pointer events can fire faster than the display refreshes: apply at most one update per frame.
   const moveTo = (clientX: number) => {
-    const r = frame.current?.getBoundingClientRect();
-    if (!r) return;
-    setSplit(Math.max(0, Math.min(100, ((clientX - r.left) / r.width) * 100)));
+    lastX.current = clientX;
+    if (raf.current) return;
+    raf.current = requestAnimationFrame(() => {
+      raf.current = 0;
+      const r = frame.current?.getBoundingClientRect();
+      if (!r) return;
+      setSplit(Math.max(0, Math.min(100, ((lastX.current - r.left) / r.width) * 100)));
+    });
   };
 
   return (
@@ -58,7 +67,9 @@ export function Compare({
           <span className="pointer-events-none absolute top-2.5 right-2.5 rounded bg-black/70 px-1.5 py-0.5 font-mono text-[11px] tracking-wide text-white uppercase">
             {labels[1]}
           </span>
-          <div className="pointer-events-none absolute inset-y-0 w-px bg-white shadow-[0_0_0_1px_rgb(0_0_0/0.25)]" style={{ left: `${split}%` }} aria-hidden />
+          {/* A full-width layer moved with transform, so dragging never triggers layout. */}
+          <div className="pointer-events-none absolute inset-0" style={{ transform: `translateX(${split}%)` }}>
+          <div className="absolute inset-y-0 left-0 w-px bg-white shadow-[0_0_0_1px_rgb(0_0_0/0.25)]" aria-hidden />
           <button
             type="button"
             role="slider"
@@ -76,15 +87,15 @@ export function Compare({
               else return;
               e.preventDefault();
             }}
-            className={`absolute top-1/2 grid h-10 w-7 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-md border border-black/10 bg-white text-[#0b0d12] shadow-[0_2px_10px_rgb(0_0_0/0.3)] transition-transform duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-fill)] ${
+            className={`pointer-events-auto absolute top-1/2 left-0 grid h-11 w-8 before:absolute before:-inset-x-1.5 before:inset-y-0 before:content-[""] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-md border border-black/10 bg-white text-[#0b0d12] shadow-[0_2px_10px_rgb(0_0_0/0.3)] transition-transform duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-fill)] ${
               dragging ? 'scale-105' : ''
             }`}
-            style={{ left: `${split}%` }}
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
               <path d="m9 7-5 5 5 5M15 7l5 5-5 5" />
             </svg>
           </button>
+          </div>
         </>
       )}
     </div>

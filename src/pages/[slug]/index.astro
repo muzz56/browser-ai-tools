@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import ToolRunner from '../../components/ToolRunner';
 import ToolIcon from '../../components/ToolIcon.astro';
+import reserveData from '../../tools/reserve.json';
 import { tools, getTool, formatMB } from '../../tools/registry';
 import { CATEGORY_LABELS } from '../../tools/types';
 import { SITE, url } from '../../lib/site';
@@ -14,6 +15,11 @@ const tool = getTool(Astro.params.slug!)!;
 const others = tools.filter((t) => t.slug !== tool.slug);
 const related = [...others.filter((t) => t.category === tool.category), ...others.filter((t) => t.category !== tool.category)].slice(0, 3);
 const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
+// Space reserved for the tool before its client-side app mounts, so the sections below don't jump.
+// First-visit heights (nothing cached) measured in headless Chrome at 375 / 768 / 1280 px wide.
+const RESERVE: Record<string, number[]> = reserveData;
+const [rm, rt, rd] = RESERVE[tool.slug] ?? [600, 600, 600];
+const reserveStyle = `--reserve-m:${rm}px;--reserve-t:${rt}px;--reserve-d:${rd}px`;
 const gpuLabel =
   tool.gpu === 'required' ? 'Needs WebGPU (desktop Chrome, Edge or Safari 26)' : tool.gpu === 'optional' ? 'Uses your GPU when available, CPU otherwise' : 'Runs on the CPU, no GPU needed';
 
@@ -46,10 +52,10 @@ const jsonLd = [
 ];
 ---
 
-<Base title={tool.title} description={tool.description} isolate jsonLd={jsonLd} ogImage={`og/${tool.slug}.png`}>
+<Base title={tool.title} description={tool.description} jsonLd={jsonLd} ogImage={`og/${tool.slug}.png`}>
   <div class="mx-auto max-w-5xl px-4 pt-8 sm:px-6 sm:pt-12">
     <nav aria-label="Breadcrumb" class="eyebrow mb-6 flex items-center gap-2">
-      <a href={url('')} class="hover:text-fg">Tools</a>
+      <a href={url('')} class="tap hover:text-fg">Tools</a>
       <span aria-hidden="true">/</span>
       <span>{CATEGORY_LABELS[tool.category]}</span>
     </nav>
@@ -80,8 +86,13 @@ const jsonLd = [
       }
     </ul>
 
-    <section aria-label={tool.name} class="min-h-[320px]">
-      <ToolRunner client:only="react" slug={tool.slug} />
+    <section aria-label={tool.name} class="tool-stage" style={reserveStyle}>
+      <ToolRunner client:only="react" slug={tool.slug}>
+        <div slot="fallback" class="space-y-4" aria-busy="true" aria-label="Loading the tool">
+          <div class="card h-40 p-4 sm:p-5"><div class="shimmer h-full rounded-lg bg-surface-2"></div></div>
+          <div class="shimmer min-h-64 rounded-xl border border-line bg-surface sm:min-h-80"></div>
+        </div>
+      </ToolRunner>
     </section>
 
     <div class="mt-20 grid gap-12 lg:grid-cols-12">
@@ -107,7 +118,7 @@ const jsonLd = [
             tool.models.map((m) => (
               <li class="border-b border-line py-3 first:border-t">
                 <div class="flex items-baseline justify-between gap-3">
-                  <a href={m.licenseUrl} class="font-medium underline decoration-line-strong underline-offset-4 hover:text-accent hover:decoration-accent" rel="noopener">
+                  <a href={m.licenseUrl} class="tap font-medium underline decoration-line-strong underline-offset-4 hover:text-accent hover:decoration-accent" rel="noopener">
                     {m.name}
                   </a>
                   <span class="shrink-0 font-mono text-xs text-faint tabular-nums">
@@ -126,7 +137,7 @@ const jsonLd = [
             ))
           }
         </ul>
-        <a href={url('models/')} class="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline hover:underline-offset-4">Manage downloaded models <span aria-hidden="true">→</span></a>
+        <a href={url('models/')} class="tap mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline hover:underline-offset-4">Manage downloaded models <span aria-hidden="true">→</span></a>
       </aside>
     </div>
 
@@ -167,3 +178,19 @@ const jsonLd = [
     </section>
   </div>
 </Base>
+
+<style>
+  .tool-stage {
+    min-height: var(--reserve-m);
+  }
+  @media (min-width: 768px) {
+    .tool-stage {
+      min-height: var(--reserve-t);
+    }
+  }
+  @media (min-width: 1024px) {
+    .tool-stage {
+      min-height: var(--reserve-d);
+    }
+  }
+</style>

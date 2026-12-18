@@ -131,7 +131,7 @@ export default function App() {
               Your text
             </label>
             {!text && (
-              <button type="button" className="btn-quiet min-h-8 py-1" onClick={() => setText(SAMPLE)}>
+              <button type="button" className="btn-quiet py-1 sm:min-h-8" onClick={() => setText(SAMPLE)}>
                 Try a sample
               </button>
             )}
@@ -159,9 +159,9 @@ export default function App() {
                 const info = TYPE_INFO[t];
                 const needsAi = info.ai && w.status !== 'ready';
                 return (
-                  <label key={t} className={`chip cursor-pointer gap-2 py-1 ${enabled[t] ? 'border-line-strong text-fg' : ''} ${needsAi ? 'opacity-60' : ''}`} title={needsAi ? 'Needs the AI model' : undefined}>
+                  <label key={t} className={`chip cursor-pointer gap-2 py-1 ${enabled[t] ? 'border-line-strong text-fg' : ''} ${needsAi ? 'border-dashed' : ''}`} title={needsAi ? 'Needs the AI model' : undefined}>
                     <input type="checkbox" className="sr-only" checked={enabled[t]} onChange={(e) => setEnabled((p) => ({ ...p, [t]: e.target.checked }))} />
-                    <span className="size-2 rounded-full" style={{ background: enabled[t] ? info.color : 'transparent', boxShadow: `inset 0 0 0 1.5px ${info.color}` }} aria-hidden />
+                    <span className={`size-2 rounded-full ${needsAi ? 'opacity-60' : ''}`} style={{ background: enabled[t] ? info.color : 'transparent', boxShadow: `inset 0 0 0 1.5px ${info.color}` }} aria-hidden />
                     {info.label}
                     {counts[t] ? <span className="tabular-nums text-faint">{counts[t]}</span> : null}
                     {info.ai && (
@@ -179,7 +179,7 @@ export default function App() {
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <div className="flex rounded-xl border border-line p-0.5" role="tablist" aria-label="View">
               {(['highlight', 'redacted'] as const).map((v) => (
-                <button key={v} role="tab" type="button" aria-selected={view === v} onClick={() => setView(v)} className={`rounded-lg px-3 py-1 text-sm font-medium ${view === v ? 'bg-surface-2 text-fg' : 'text-muted'}`}>
+                <button key={v} role="tab" type="button" aria-selected={view === v} onClick={() => setView(v)} className={`min-h-11 rounded-lg px-3 py-1 text-sm font-medium sm:min-h-0 ${view === v ? 'bg-surface-2 text-fg' : 'text-muted'}`}>
                   {v === 'highlight' ? 'Review' : 'Redacted'}
                 </button>
               ))}

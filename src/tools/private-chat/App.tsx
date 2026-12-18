@@ -28,6 +28,21 @@ function stripThinking(s: string) {
   return s.replace(/<think>[\s\S]*?(<\/think>|$)/g, '').trimStart();
 }
 
+/**
+ * Mirrors WebLLM's hasModelInCache without importing the 6 MB library: the model's tensor-cache.json
+ * and every weight shard it lists must be in the "webllm/model" Cache Storage bucket.
+ */
+async function webllmHasModel(id: string) {
+  if (!('caches' in self) || !(await caches.keys()).includes('webllm/model')) return false;
+  const cache = await caches.open('webllm/model');
+  const keys = await cache.keys();
+  const index = keys.find((r) => r.url.includes(`/${id}/`) && r.url.endsWith('/tensor-cache.json'));
+  if (!index) return false;
+  const records: { dataPath: string }[] = (await (await cache.match(index))!.json()).records ?? [];
+  const have = new Set(keys.map((r) => r.url));
+  return records.every((rec) => have.has(new URL(rec.dataPath, index.url).href));
+}
+
 function useWebLLM(model: ChatModel) {
   const engineRef = useRef<WebWorkerMLCEngine | null>(null);
   const workerRef = useRef<Worker | null>(null);
@@ -38,8 +53,8 @@ function useWebLLM(model: ChatModel) {
 
   useEffect(() => {
     let alive = true;
-    import('@mlc-ai/web-llm')
-      .then((w) => w.hasModelInCache(model.id))
+    // Look in WebLLM's own cache directly instead of importing the 6 MB library just to ask.
+    webllmHasModel(model.id)
       .then((c) => alive && setCached(c))
       .catch(() => alive && setCached(false));
     return () => {

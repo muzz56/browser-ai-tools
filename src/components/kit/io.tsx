@@ -52,7 +52,6 @@ export function DropZone({
     <div
       role="button"
       tabIndex={disabled ? -1 : 0}
-      aria-label={`${label}. Or drop a file here, or paste one.`}
       aria-disabled={disabled || undefined}
       onClick={open}
       onKeyDown={(e) => {
@@ -61,7 +60,7 @@ export function DropZone({
           open();
         }
       }}
-      className={`group relative flex cursor-pointer flex-col items-center justify-center rounded-xl border text-center transition-colors duration-150 outline-none focus-visible:border-accent ${
+      className={`group relative flex cursor-pointer flex-col items-center justify-center rounded-xl border text-center transition-colors duration-150 focus-visible:border-accent ${
         over ? 'border-accent bg-accent-soft' : 'border-line bg-surface hover:border-line-strong'
       } ${compact ? 'gap-1.5 px-4 py-7' : 'min-h-64 gap-2 px-6 py-14 sm:min-h-80'} ${disabled ? 'pointer-events-none opacity-50' : ''}`}
       onDragOver={(e) => {
