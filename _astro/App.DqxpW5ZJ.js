@@ -1,0 +1,7 @@
+import{n as e,t}from"./LlmTool.sMmkNRbb.js";import{N as n,P as r,t as i}from"./jsx-runtime.C1BFTY81.js";var a=i();function o(){return(0,a.jsx)(t,{config:{models:r,mobileModel:n,input:{label:`Your question`,rows:3,placeholder:`e.g. Which five customers spent the most in the last 90 days?`,sample:`Which five customers spent the most in the last 90 days, with their order count?`},extra:{key:`schema`,label:`Schema`,mono:!0,optional:!0,placeholder:`CREATE TABLE customers (id int, name text, …);
+CREATE TABLE orders (id int, customer_id int, total numeric, created_at timestamp);`},choices:[{key:`dialect`,label:`Database`,options:[{value:`PostgreSQL`,label:`PostgreSQL`},{value:`MySQL`,label:`MySQL`},{value:`SQLite`,label:`SQLite`},{value:`SQL Server (T-SQL)`,label:`SQL Server`}]}],system:"You write correct, readable SQL. Reply with a single ```sql code block containing the query, formatted with one clause per line, then one sentence explaining it. Use only tables and columns from the schema when one is given.",prompt:(e,t)=>`Dialect: ${t.dialect}
+${t.schema?.trim()?`Schema:
+${t.schema.trim()}
+`:`No schema given: use sensible table names.
+`}
+Question: ${e}`,runLabel:`Write SQL`,output:{label:`Query`,format:`code`,clean:e},temperature:.1,maxTokens:600}})}export{o as default};

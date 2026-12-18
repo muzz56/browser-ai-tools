@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://muzz56.github.io/browser-ai-tools/sitemap-index.xml
